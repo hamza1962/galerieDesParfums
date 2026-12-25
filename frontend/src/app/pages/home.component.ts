@@ -21,10 +21,10 @@ import { ProductCardComponent } from '../shared/product-card.component';
     </section>
 
     <section class="container">
-      <h2>{{ 'home.categories' | t }}</h2>
+      <h2>{{ 'home.labels' | t }}</h2>
       <div class="cats">
-        @for (c of categories(); track c.id) {
-          <a class="cat" [routerLink]="['/boutique']" [queryParams]="{ categorie: c.slug }">{{ i18n.pick(c, 'name') }}</a>
+        @for (l of labels(); track l.id) {
+          <a class="cat" [routerLink]="['/boutique']" [queryParams]="{ labels: l.slug }">{{ i18n.pick(l, 'name') }}</a>
         }
       </div>
     </section>
@@ -65,7 +65,7 @@ export class HomeComponent {
   private api = inject(ApiService);
   readonly i18n = inject(I18nService);
   private seo = inject(SeoService);
-  readonly categories = toSignal(this.api.categories(), { initialValue: [] });
+  readonly labels = toSignal(this.api.labels(), { initialValue: [] });
   readonly featured = toSignal(this.api.products().pipe(map(ps => ps.filter(p => p.featured).slice(0, 8))), { initialValue: [] });
   readonly info = toSignal(this.api.shopInfo());
 

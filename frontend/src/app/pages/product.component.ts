@@ -1,9 +1,9 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { ApiService } from '../core/api.service';
-import { CartService } from '../core/cart.service';
+import { CartService, unitPrice } from '../core/cart.service';
 import { I18nService, TranslatePipe } from '../core/i18n.service';
 import { Product } from '../core/models';
 import { SeoService } from '../core/seo.service';
@@ -21,22 +21,39 @@ import { ProductImageComponent } from '../shared/product-image.component';
           <a routerLink="/boutique" class="btn">{{ 'cart.continue' | t }}</a>
         } @else {
           <nav class="crumbs" aria-label="breadcrumb">
-            <a routerLink="/boutique">{{ 'nav.shop' | t }}</a> ›
-            <a routerLink="/boutique" [queryParams]="{ categorie: p.category?.slug }">{{ i18n.pick(p.category, 'name') }}</a>
+            <a routerLink="/boutique">{{ 'nav.shop' | t }}</a> › {{ i18n.pick(p, 'name') }}
           </nav>
           <div class="layout">
             <app-product-image [product]="p" />
             <div>
               <div class="brand">@if (p.maison) { <a [routerLink]="['/boutique']" [queryParams]="{ maison: p.maison.slug }">{{ p.maison.name }}</a> }</div>
               <h1>{{ i18n.pick(p, 'name') }}</h1>
-              <div class="muted">{{ ('gender.' + p.gender) | t }}@if (p.volumeMl) { · {{ p.volumeMl }} ml }</div>
+              @if (p.volumeMl) { <div class="muted">{{ p.volumeMl }} ml</div> }
+              <div class="labels">
+                @for (l of p.labels; track l.id) {
+                  <a routerLink="/boutique" [queryParams]="{ labels: l.slug }">{{ i18n.pick(l, 'name') }}</a>
+                }
+              </div>
               <div class="price">
-                <strong>{{ p.price }} {{ 'currency' | t }}</strong>
-                @if (p.oldPrice) { <s>{{ p.oldPrice }} {{ 'currency' | t }}</s> }
+                <strong>{{ price() }} {{ 'currency' | t }}</strong>
+                @if (p.oldPrice && !decantMl()) { <s>{{ p.oldPrice }} {{ 'currency' | t }}</s> }
               </div>
               <p class="desc">{{ i18n.pick(p, 'description') }}</p>
 
-              @if (p.stock > 0) {
+              @if (p.decants?.length) {
+                <div class="formats" role="group" [attr.aria-label]="'product.format' | t">
+                  <button type="button" [class.on]="!decantMl()" [attr.aria-pressed]="!decantMl()" [disabled]="p.stock === 0" (click)="choose(undefined)">
+                    {{ 'product.bottle' | t }}@if (p.volumeMl) { {{ p.volumeMl }} ml }<small>{{ (p.stock === 0 ? 'product.outOfStock' : '') | t }}@if (p.stock > 0) { {{ p.price }} {{ 'currency' | t }} }</small>
+                  </button>
+                  @for (d of p.decants; track d.volumeMl) {
+                    <button type="button" [class.on]="decantMl() === d.volumeMl" [attr.aria-pressed]="decantMl() === d.volumeMl" (click)="choose(d.volumeMl)">
+                      {{ 'product.decant' | t }} {{ d.volumeMl }} ml<small>{{ d.price }} {{ 'currency' | t }}</small>
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (p.stock > 0 || decantMl()) {
                 <div class="buy">
                   <label>{{ 'product.quantity' | t }}
                     <select [value]="qty()" (change)="qty.set(+$any($event.target).value)">
@@ -76,12 +93,19 @@ import { ProductImageComponent } from '../shared/product-image.component';
     @media (max-width: 760px) { .layout { grid-template-columns: 1fr; gap: 1.5rem; } }
     .brand { text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; color: var(--muted); }
     .brand a { color: inherit; }
+    .labels { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+    .labels a { font-size: .8rem; padding: .25rem .7rem; border-radius: 99px; background: var(--soft); color: inherit; text-decoration: none; }
     h1 { margin: .2rem 0 .4rem; }
     .price { font-size: 1.4rem; margin: 1rem 0; display: flex; gap: .8rem; align-items: baseline; }
     .price s { font-size: 1rem; color: var(--muted); }
     .desc { line-height: 1.7; }
     .buy { display: flex; gap: 1rem; align-items: end; margin: 1.5rem 0; flex-wrap: wrap; }
     .buy label { display: flex; flex-direction: column; font-size: .85rem; gap: .3rem; }
+    .formats { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .formats button { background: #fff; color: inherit; border: 1px solid var(--line); border-radius: 10px; padding: .6rem 1rem; text-align: start; }
+    .formats button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .formats button:disabled { opacity: .5; cursor: not-allowed; }
+    .formats small { display: block; color: var(--muted); }
     .out { color: #a33; font-weight: 600; }
     .notes { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.5rem; }
     .notes dt { font-weight: 600; }
@@ -95,16 +119,30 @@ export class ProductComponent {
   readonly i18n = inject(I18nService);
   private seo = inject(SeoService);
 
+  readonly qty = signal(1);
+  /** Format choisi : undefined = pas encore de choix, null = flacon, sinon capacité de la décante. */
+  private chosen = signal<number | null | undefined>(undefined);
   readonly product = toSignal(this.route.paramMap.pipe(
     map(m => m.get('slug')!),
+    tap(() => { this.chosen.set(undefined); this.qty.set(1); }),
     switchMap(slug => this.api.product(slug).pipe(catchError(() => of('missing' as const)))),
   ));
   private info = toSignal(this.api.shopInfo());
-  readonly qty = signal(1);
+  /** Capacité de la décante affichée ; sans flacon en stock, la première décante est proposée. */
+  readonly decantMl = computed(() => {
+    const p = this.product(), c = this.chosen();
+    if (!p || p === 'missing') return undefined;
+    return c === undefined ? (p.stock === 0 ? p.decants?.[0]?.volumeMl : undefined) : c ?? undefined;
+  });
+  readonly price = computed(() => {
+    const p = this.product(), ml = this.decantMl();
+    if (!p || p === 'missing') return 0;
+    return ml ? unitPrice({ product: p, quantity: 1, decantMl: ml }) : p.price;
+  });
   readonly added = signal(false);
   readonly qtyOptions = computed(() => {
     const p = this.product();
-    const max = p && p !== 'missing' ? Math.min(p.stock, 10) : 1;
+    const max = p && p !== 'missing' ? (this.decantMl() ? 10 : Math.min(p.stock, 10)) : 1;
     return Array.from({ length: max }, (_, i) => i + 1);
   });
   readonly whatsappLink = computed(() => {
@@ -124,14 +162,16 @@ export class ProductComponent {
         description: this.i18n.pick(p, 'description'), sku: p.slug,
         offers: {
           '@type': 'Offer', priceCurrency: 'MAD', price: p.price,
-          availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          availability: p.stock > 0 || p.decants?.length ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         },
       });
     }, { allowSignalWrites: true });
   }
 
+  choose(ml: number | undefined) { this.chosen.set(ml ?? null); this.qty.set(1); }
+
   add(p: Product) {
-    this.cart.add(p, this.qty());
+    this.cart.add(p, this.qty(), this.decantMl());
     this.added.set(true);
     setTimeout(() => this.added.set(false), 2000);
   }

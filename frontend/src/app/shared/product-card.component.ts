@@ -13,11 +13,11 @@ import { ProductImageComponent } from './product-image.component';
       <div class="img">
         <app-product-image [product]="product()" />
         @if (product().oldPrice) { <span class="badge">{{ 'product.promo' | t }}</span> }
-        @if (product().stock === 0) { <span class="badge out">{{ 'product.outOfStock' | t }}</span> }
+        @if (product().stock === 0 && !product().decants?.length) { <span class="badge out">{{ 'product.outOfStock' | t }}</span> }
       </div>
       <div class="brand">{{ product().maison?.name }}</div>
       <h3>{{ i18n.pick(product(), 'name') }}</h3>
-      <div class="meta">{{ ('gender.' + product().gender) | t }}@if (product().volumeMl) { · {{ product().volumeMl }} ml }</div>
+      <div class="meta">{{ i18n.labelNames(product().labels) }}@if (product().volumeMl) { · {{ product().volumeMl }} ml }</div>
       <div class="price">
         <strong>{{ product().price }} {{ 'currency' | t }}</strong>
         @if (product().oldPrice) { <s>{{ product().oldPrice }} {{ 'currency' | t }}</s> }

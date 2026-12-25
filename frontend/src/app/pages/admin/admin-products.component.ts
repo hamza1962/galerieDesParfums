@@ -1,7 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, errorMessage } from '../../core/api.service';
-import { Category, Maison, Product } from '../../core/models';
+import { I18nService } from '../../core/i18n.service';
+import { Decant, Label, Maison, Product } from '../../core/models';
 import { ProductImageComponent } from '../../shared/product-image.component';
 import { slugify } from './slugify';
 
@@ -27,22 +28,42 @@ import { slugify } from './slugify';
           </select>
           <small class="muted">Les plus utilisées en premier. Manquante ? Ajoutez-la dans l'onglet Maisons.</small>
         </label>
-        <label>Catégorie
-          <select name="cat" [(ngModel)]="categoryId" required>
-            @for (c of categories(); track c.id) { <option [ngValue]="c.id">{{ c.nameFr }}</option> }
+        <label>Sexe
+          <select name="sexe" [(ngModel)]="sexeId" required>
+            <option [ngValue]="null" disabled>— Choisir —</option>
+            @for (l of sexes(); track l.id) { <option [ngValue]="l.id">{{ l.nameFr }}</option> }
           </select>
         </label>
-        <label>Genre
-          <select name="gender" [(ngModel)]="p.gender">
-            <option value="FEMME">Femme</option><option value="HOMME">Homme</option><option value="MIXTE">Mixte</option>
-          </select>
-        </label>
+        <fieldset class="wide labels">
+          <legend>Autres labels</legend>
+          @for (l of otherLabels(); track l.id) {
+            <label class="check">
+              <input type="checkbox" [name]="'label' + l.id" [checked]="hasLabel(p, l)" (change)="toggleLabel(p, l)" /> {{ l.nameFr }}
+            </label>
+          }
+        </fieldset>
         <label>Prix (DH) <input name="price" type="number" min="0" step="0.01" [(ngModel)]="p.price" required /></label>
         <label>Ancien prix (promo, DH) <input name="oldPrice" type="number" min="0" step="0.01" [(ngModel)]="p.oldPrice" /></label>
         <label>Contenance (ml) <input name="ml" type="number" min="0" [(ngModel)]="p.volumeMl" /></label>
         <label>Stock <input name="stock" type="number" min="0" [(ngModel)]="p.stock" required /></label>
         <label class="wide">Description (FR) <textarea name="dFr" rows="3" [(ngModel)]="p.descriptionFr"></textarea></label>
         <label class="wide">Description (AR) <textarea name="dAr" rows="3" dir="rtl" [(ngModel)]="p.descriptionAr"></textarea></label>
+        <fieldset class="wide decant">
+          <legend>Décante</legend>
+          <label class="check"><input type="checkbox" name="decante" [(ngModel)]="decanteOn" (ngModelChange)="decanteChanged()" /> Disponible en décante</label>
+          @if (decanteOn) {
+            <div class="volumes">
+              @for (r of decantRows; track r.volumeMl) {
+                <div class="volume">
+                  <label class="check"><input type="checkbox" [name]="'dv' + r.volumeMl" [(ngModel)]="r.on" /> {{ r.volumeMl }} ml</label>
+                  <label>Prix (DH) <input type="number" min="0" step="0.01" [name]="'dp' + r.volumeMl" [(ngModel)]="r.price" [disabled]="!r.on"
+                         [attr.aria-label]="'Prix de la décante ' + r.volumeMl + ' ml'" /></label>
+                </div>
+              }
+            </div>
+            <small class="muted">Cochez une ou plusieurs capacités. Les décantes ne diminuent pas le stock, qui compte les flacons entiers.</small>
+          }
+        </fieldset>
         <label>Notes de tête <input name="top" [(ngModel)]="p.topNotes" placeholder="Bergamote, Safran" /></label>
         <label>Notes de cœur <input name="heart" [(ngModel)]="p.heartNotes" /></label>
         <label>Notes de fond <input name="base" [(ngModel)]="p.baseNotes" /></label>
@@ -67,14 +88,14 @@ import { slugify } from './slugify';
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th></th><th>Nom</th><th>Maison</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Statut</th><th></th></tr></thead>
+        <thead><tr><th></th><th>Nom</th><th>Maison</th><th>Labels</th><th>Prix</th><th>Stock</th><th>Statut</th><th></th></tr></thead>
         <tbody>
           @for (p of list(); track p.id) {
             <tr [class.dim]="!p.active">
               <td><app-product-image [product]="p" class="mini" /></td>
               <td><strong>{{ p.nameFr }}</strong><br /><small dir="rtl">{{ p.nameAr }}</small></td>
               <td>{{ p.maison?.name || '—' }}</td>
-              <td>{{ p.category?.nameFr }}</td>
+              <td>{{ i18n.labelNames(p.labels) }}</td>
               <td>{{ p.price }} DH @if (p.oldPrice) { <s>{{ p.oldPrice }}</s> }</td>
               <td [class.err]="p.stock === 0">{{ p.stock }}</td>
               <td>{{ p.active ? 'Visible' : 'Masqué' }}@if (p.featured) { · ★ }</td>
@@ -94,22 +115,34 @@ import { slugify } from './slugify';
     .preview { width: 120px; }
     .photo { display: flex; gap: 1rem; align-items: start; }
     .photo > div { display: flex; flex-direction: column; gap: .6rem; flex: 1; }
+    .labels { border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; margin: 0; display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
+    .decant { border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; margin: 0; }
+    .decant legend { font-size: .85rem; font-weight: 500; padding: 0 .4rem; }
+    .volumes { display: flex; flex-wrap: wrap; gap: 1rem; margin: .8rem 0; }
+    .volume { display: flex; flex-direction: column; gap: .5rem; width: 150px; }
+    .volume input[type=number] { width: 100%; }
+    .labels legend { font-size: .85rem; font-weight: 500; padding: 0 .4rem; }
     .dim { opacity: .55; }
   `],
 })
 export class AdminProductsComponent {
   private api = inject(ApiService);
+  readonly i18n = inject(I18nService);
   readonly list = signal<Product[]>([]);
-  readonly categories = signal<Category[]>([]);
+  readonly labels = signal<Label[]>([]);
+  readonly sexes = computed(() => this.labels().filter(l => l.sexe));
+  readonly otherLabels = computed(() => this.labels().filter(l => !l.sexe && !l.decante));
+  decanteOn = false;
+  decantRows = this.toRows([]);
+  sexeId: number | null = null;
   readonly maisons = signal<Maison[]>([]);
   maisonId: number | null = null;
   readonly error = signal('');
   edit: Product | null = null;
-  categoryId: number | null = null;
 
   constructor() {
     this.load();
-    this.api.adminCategories().subscribe(c => this.categories.set(c));
+    this.api.adminLabels().subscribe(l => this.labels.set(l));
   }
 
   load() {
@@ -119,18 +152,39 @@ export class AdminProductsComponent {
 
   startNew() {
     this.error.set('');
-    this.categoryId = this.categories()[0]?.id ?? null;
     this.maisonId = null;
-    this.edit = { slug: '', nameFr: '', nameAr: '', maison: null, category: null, gender: 'MIXTE', price: 0, stock: 0,
+    this.sexeId = null;
+    this.decanteOn = false;
+    this.decantRows = this.toRows([]);
+    this.edit = { slug: '', nameFr: '', nameAr: '', maison: null, labels: [], price: 0, stock: 0,
                   accentColor: '#8e0aa6', featured: false, active: true };
   }
 
   startEdit(p: Product) {
     this.error.set('');
     this.edit = { ...p };
-    this.categoryId = p.category?.id ?? null;
     this.maisonId = p.maison?.id ?? null;
+    this.sexeId = p.labels.find(l => l.sexe)?.id ?? null;
+    this.decanteOn = !!p.decants?.length;
+    this.decantRows = this.toRows(p.decants ?? []);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  private toRows(decants: Decant[]) {
+    return [5, 10, 20].map(volumeMl => {
+      const d = decants.find(x => x.volumeMl === volumeMl);
+      return { volumeMl, on: !!d, price: d?.price ?? null as number | null };
+    });
+  }
+
+  /** En cochant « décante », 10 ml est proposé d'office. */
+  decanteChanged() {
+    if (this.decanteOn && !this.decantRows.some(r => r.on)) this.decantRows.find(r => r.volumeMl === 10)!.on = true;
+  }
+
+  hasLabel(p: Product, l: Label) { return p.labels.some(x => x.id === l.id); }
+  toggleLabel(p: Product, l: Label) {
+    p.labels = this.hasLabel(p, l) ? p.labels.filter(x => x.id !== l.id) : [...p.labels, l];
   }
 
   autoSlug() { if (this.edit && !this.edit.id) this.edit.slug = slugify(this.edit.nameFr); }
@@ -146,10 +200,16 @@ export class AdminProductsComponent {
 
   save() {
     if (!this.edit) return;
-    const cat = this.categories().find(c => c.id === this.categoryId) ?? null;
-    if (!cat) { this.error.set('Choisissez une catégorie'); return; }
+    const sexe = this.sexes().find(l => l.id === this.sexeId);
+    if (!sexe) { this.error.set('Choisissez le sexe : Homme, Femme ou Unisexe'); return; }
+    const rows = this.decanteOn ? this.decantRows.filter(r => r.on) : [];
+    if (this.decanteOn && !rows.length) { this.error.set('Choisissez au moins une capacité de décante'); return; }
+    const noPrice = rows.find(r => !r.price || r.price <= 0);
+    if (noPrice) { this.error.set(`Indiquez le prix de la décante de ${noPrice.volumeMl} ml`); return; }
+    const decants = rows.map(r => ({ volumeMl: r.volumeMl, price: r.price! }));
+    const labels = [sexe, ...this.edit.labels.filter(l => !l.sexe)];
     const maison = this.maisons().find(m => m.id === this.maisonId) ?? null;
-    this.api.saveProduct({ ...this.edit, category: cat, maison: maison && { id: maison.id, name: maison.name } }).subscribe({
+    this.api.saveProduct({ ...this.edit, labels, decants, maison: maison && { id: maison.id, name: maison.name } }).subscribe({
       next: () => { this.edit = null; this.load(); },
       error: e => this.error.set(errorMessage(e, 'Enregistrement impossible : vérifiez les champs obligatoires')),
     });

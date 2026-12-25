@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, Pipe, PipeTransform, effect, inject, signal } from '@angular/core';
+import { Label } from './models';
 
 export type Lang = 'fr' | 'ar';
 
@@ -22,7 +23,7 @@ const DICT: Record<string, { fr: string; ar: string }> = {
   },
   'home.cta': { fr: 'Découvrir la boutique', ar: 'اكتشف المتجر' },
   'home.featured': { fr: 'Nos coups de cœur', ar: 'اختياراتنا المفضلة' },
-  'home.categories': { fr: 'Parcourir par catégorie', ar: 'تصفح حسب الفئة' },
+  'home.labels': { fr: 'Parcourir par univers', ar: 'تصفح حسب التصنيف' },
   'home.why': { fr: 'Pourquoi commander chez nous', ar: 'لماذا تطلب منا' },
   'why.cod': { fr: 'Vous payez à la livraison, en espèces.', ar: 'تدفع عند الاستلام نقداً.' },
   'why.delivery': { fr: 'Livraison {local} DH à {city}, {other} DH ailleurs.', ar: 'التوصيل {local} درهم في {city}، و{other} درهم في باقي المدن.' },
@@ -42,13 +43,13 @@ const DICT: Record<string, { fr: string; ar: string }> = {
   'product.top': { fr: 'Notes de tête', ar: 'المقدمة' },
   'product.heart': { fr: 'Notes de cœur', ar: 'القلب' },
   'product.base': { fr: 'Notes de fond', ar: 'القاعدة' },
+  'product.format': { fr: 'Format', ar: 'الحجم' },
+  'product.bottle': { fr: 'Flacon', ar: 'قارورة' },
+  'product.decant': { fr: 'Décante', ar: 'ديكانت' },
   'product.quantity': { fr: 'Quantité', ar: 'الكمية' },
   'product.askWhatsapp': { fr: 'Une question sur ce parfum ?', ar: 'لديك سؤال عن هذا العطر؟' },
   'product.notFound': { fr: 'Ce produit n\'existe pas ou n\'est plus disponible.', ar: 'هذا المنتج غير موجود أو لم يعد متوفراً.' },
   'product.promo': { fr: 'Promo', ar: 'تخفيض' },
-  'gender.HOMME': { fr: 'Homme', ar: 'رجالي' },
-  'gender.FEMME': { fr: 'Femme', ar: 'نسائي' },
-  'gender.MIXTE': { fr: 'Mixte', ar: 'للجنسين' },
   'cart.title': { fr: 'Votre panier', ar: 'سلة التسوق' },
   'cart.empty': { fr: 'Votre panier est vide.', ar: 'سلتك فارغة.' },
   'cart.continue': { fr: 'Continuer mes achats', ar: 'متابعة التسوق' },
@@ -115,6 +116,11 @@ export class I18nService {
     let s = entry ? entry[this.lang()] : key;
     for (const [k, v] of Object.entries(params)) s = s.replaceAll(`{${k}}`, String(v));
     return s;
+  }
+
+  /** Noms des labels d'un produit, ex. « Homme · Parfums de niche ». */
+  labelNames(labels: Label[] | undefined): string {
+    return (labels ?? []).map(l => this.pick(l, 'name')).join(' · ');
   }
 
   /** Choisit le champ FR ou AR d'un objet (ex. pick(p, 'name') → p.nameFr ou p.nameAr). */

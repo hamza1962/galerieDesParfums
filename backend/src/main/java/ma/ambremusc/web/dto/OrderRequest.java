@@ -13,5 +13,6 @@ public record OrderRequest(
         @Size(max = 40) String promoCode,
         @NotEmpty @Size(max = 30) @Valid List<Line> items) {
 
-    public record Line(@NotNull Long productId, @Min(1) @Max(20) int quantity) {}
+    /** decantMl : capacité de la décante, ou null pour un flacon entier. */
+    public record Line(@NotNull Long productId, @Min(1) @Max(20) int quantity, Integer decantMl) {}
 }

@@ -6,7 +6,7 @@ et un espace d'administration.
 ## Ce que fait la v1
 
 **Boutique (FR / AR, affichage de droite à gauche en arabe)**
-- Accueil, catalogue filtrable par catégorie avec recherche, fiche produit avec notes olfactives
+- Accueil, catalogue filtrable par labels (combinables, ex. Homme + Parfums de niche) avec recherche, fiche produit avec notes olfactives
 - Panier conservé dans le navigateur, indication « plus que X DH pour l'échantillon offert »
 - Commande en paiement à la livraison : 15 DH à Fès, 35 DH ailleurs, échantillon offert dès 400 DH
 - Codes promo à la commande, bouton WhatsApp flottant et sur chaque fiche produit, FAQ
@@ -22,7 +22,10 @@ et un espace d'administration.
   (une maison par ligne, « Nom;Pays », collée ou depuis un fichier .txt/.csv), ajout, modification.
   Les maisons sont toujours triées de la plus utilisée (nombre de produits) à la moins utilisée,
   dans l'admin, dans la fiche produit et dans le filtre de la boutique.
-- Catégories : ajout, renommage FR / AR, ordre d'affichage
+- Labels : ajout, renommage FR / AR, ordre d'affichage ; un parfum peut en porter plusieurs.
+  Le sexe (Homme, Femme, Unisexe) est obligatoire et se choisit dans une liste déroulante
+- Décantes : case à cocher sur la fiche produit, capacités 5, 10 et 20 ml avec un prix chacune ;
+  elles ne diminuent pas le stock, qui compte les flacons entiers
 - Promos : codes en % ou en DH, minimum d'achat, dates, nombre d'utilisations max.
   Pour une promo sur un seul produit, remplir « Ancien prix » dans sa fiche.
 
@@ -74,6 +77,7 @@ Le site doit être servi en HTTPS.
 
 Les données de démo ne sont insérées que si la base est vide. La liste des maisons est importée une fois,
 si aucune maison n'existe, et l'ancienne « marque » texte des produits est reprise automatiquement en maison.
+De même, l'ancienne catégorie et le genre des produits sont convertis en labels au premier démarrage.
 
 ## Tests
 
@@ -84,7 +88,7 @@ validation du téléphone, protection de l'admin et connexion.
 
 ```
 backend/   Spring Boot 3.4, Java 21, JPA (H2 en local, PostgreSQL en prod), Spring Security
-  model/     Product, Category, Promo, CustomerOrder, OrderItem
+  model/     Product, Label, Promo, CustomerOrder, OrderItem
   service/   OrderService (calcul du total), PromoService
   web/       ShopController (public), AdminController, AuthController, UploadController
 frontend/  Angular 18 (composants standalone, signals)

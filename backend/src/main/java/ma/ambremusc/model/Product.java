@@ -29,8 +29,25 @@ public class Product {
     private String heartNotes;
     private String baseNotes;
 
-    @NotNull @ManyToOne(fetch = FetchType.EAGER, optional = false) private Category category;
-    @Enumerated(EnumType.STRING) private Gender gender = Gender.MIXTE;
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "product_label",
+            joinColumns = @JoinColumn(name = "product_id"), inverseJoinColumns = @JoinColumn(name = "label_id"))
+    @OrderBy("sortOrder asc, id asc")
+    @org.hibernate.annotations.BatchSize(size = 50)
+    private java.util.Set<Label> labels = new java.util.LinkedHashSet<>();
+
+    /** Capacités disponibles en décante ; vide si le parfum n'est vendu qu'en flacon. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "product_decant", joinColumns = @JoinColumn(name = "product_id"))
+    @OrderBy("volumeMl asc")
+    @org.hibernate.annotations.BatchSize(size = 50)
+    private java.util.Set<Decant> decants = new java.util.LinkedHashSet<>();
+
+    /** Anciens champs « catégorie » et « genre », convertis en labels au démarrage. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @ManyToOne(fetch = FetchType.EAGER) @JoinColumn(name = "category_id") private Label legacyCategory;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Enumerated(EnumType.STRING) @Column(name = "gender") private Gender legacyGender;
 
     @NotNull @DecimalMin("0.0") private BigDecimal price;
     @DecimalMin("0.0") private BigDecimal oldPrice;
@@ -64,10 +81,14 @@ public class Product {
     public void setHeartNotes(String heartNotes) { this.heartNotes = heartNotes; }
     public String getBaseNotes() { return baseNotes; }
     public void setBaseNotes(String baseNotes) { this.baseNotes = baseNotes; }
-    public Category getCategory() { return category; }
-    public void setCategory(Category category) { this.category = category; }
-    public Gender getGender() { return gender; }
-    public void setGender(Gender gender) { this.gender = gender; }
+    public java.util.Set<Label> getLabels() { return labels; }
+    public void setLabels(java.util.Set<Label> labels) { this.labels = labels; }
+    public java.util.Set<Decant> getDecants() { return decants; }
+    public void setDecants(java.util.Set<Decant> decants) { this.decants = decants; }
+    public Label getLegacyCategory() { return legacyCategory; }
+    public void setLegacyCategory(Label legacyCategory) { this.legacyCategory = legacyCategory; }
+    public Gender getLegacyGender() { return legacyGender; }
+    public void setLegacyGender(Gender legacyGender) { this.legacyGender = legacyGender; }
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
     public BigDecimal getOldPrice() { return oldPrice; }

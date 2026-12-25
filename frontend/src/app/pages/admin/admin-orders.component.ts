@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { ApiService } from '../../core/api.service';
+import { ApiService, errorMessage } from '../../core/api.service';
 import { Order, OrderStatus } from '../../core/models';
 
 @Component({
@@ -9,6 +9,7 @@ import { Order, OrderStatus } from '../../core/models';
   imports: [DatePipe],
   template: `
     <h2>Commandes ({{ orders().length }})</h2>
+    @if (error()) { <p class="err">{{ error() }}</p> }
     <div class="table-wrap">
       <table>
         <thead><tr><th>Réf.</th><th>Date</th><th>Client</th><th>Ville</th><th>Articles</th><th>Total</th><th>Statut</th></tr></thead>
@@ -21,7 +22,7 @@ import { Order, OrderStatus } from '../../core/models';
                   · <a [href]="whatsapp(o)" target="_blank" rel="noopener">WhatsApp</a></td>
               <td>{{ o.city }}<br /><small>{{ o.address }}</small></td>
               <td>
-                @for (i of o.items; track $index) { <div>{{ i.quantity }} × {{ i.productName }}</div> }
+                @for (i of o.items; track $index) { <div>{{ i.quantity }} × {{ i.productName }}@if (i.decantMl) { <strong> (décante {{ i.decantMl }} ml)</strong> }</div> }
                 @if (o.freeSample) { <div class="tag">🎁 échantillon offert</div> }
                 @if (o.note) { <small>« {{ o.note }} »</small> }
               </td>
@@ -29,7 +30,7 @@ import { Order, OrderStatus } from '../../core/models';
                 @if (o.promoCode) { <br /><small>{{ o.promoCode }} −{{ o.discount }}</small> }
               </td>
               <td>
-                <select [value]="o.status" (change)="setStatus(o, $any($event.target).value)">
+                <select [value]="o.status" (change)="setStatus(o, $any($event.target))">
                   @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
                 </select>
               </td>
@@ -43,12 +44,20 @@ import { Order, OrderStatus } from '../../core/models';
 export class AdminOrdersComponent {
   private api = inject(ApiService);
   readonly orders = signal<Order[]>([]);
+  readonly error = signal('');
   readonly statuses: OrderStatus[] = ['NOUVELLE', 'CONFIRMEE', 'EXPEDIEE', 'LIVREE', 'ANNULEE'];
 
   constructor() { this.api.adminOrders().subscribe(o => this.orders.set(o)); }
 
-  setStatus(o: Order, status: OrderStatus) {
-    this.api.setOrderStatus(o.id, status).subscribe(u => this.orders.update(l => l.map(x => x.id === u.id ? u : x)));
+  setStatus(o: Order, select: HTMLSelectElement) {
+    this.error.set('');
+    this.api.setOrderStatus(o.id, select.value as OrderStatus).subscribe({
+      next: u => this.orders.update(l => l.map(x => x.id === u.id ? u : x)),
+      error: e => {
+        select.value = o.status; // la liste reprend le statut réellement enregistré
+        this.error.set(errorMessage(e, 'Changement de statut impossible'));
+      },
+    });
   }
 
   whatsapp(o: Order) {

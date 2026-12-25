@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, startWith, switchMap, of, map, catchError } from 'rxjs';
 import { ApiService, errorMessage } from '../core/api.service';
-import { CartService } from '../core/cart.service';
+import { CartService, lineKey, unitPrice } from '../core/cart.service';
 import { I18nService, TranslatePipe } from '../core/i18n.service';
 import { PromoCheck } from '../core/models';
 import { SeoService } from '../core/seo.service';
@@ -52,8 +52,8 @@ export const MA_PHONE = /^(\+212|0)\s*[5-7](\s*\d){8}$/;
           </form>
 
           <aside class="summary">
-            @for (l of cart.lines(); track l.product.id) {
-              <div class="row"><span>{{ l.quantity }} × {{ i18n.pick(l.product, 'name') }}</span><span>{{ l.product.price * l.quantity }} {{ 'currency' | t }}</span></div>
+            @for (l of cart.lines(); track key(l)) {
+              <div class="row"><span>{{ l.quantity }} × {{ i18n.pick(l.product, 'name') }}@if (l.decantMl) { ({{ 'product.decant' | t }} {{ l.decantMl }} ml) }</span><span>{{ price(l) * l.quantity }} {{ 'currency' | t }}</span></div>
             }
             <hr />
             <div class="row"><span>{{ 'cart.subtotal' | t }}</span><span>{{ cart.subtotal() }} {{ 'currency' | t }}</span></div>
@@ -95,6 +95,8 @@ export const MA_PHONE = /^(\+212|0)\s*[5-7](\s*\d){8}$/;
 })
 export class CheckoutComponent {
   readonly cart = inject(CartService);
+  readonly key = lineKey;
+  readonly price = unitPrice;
   readonly i18n = inject(I18nService);
   private api = inject(ApiService);
   private router = inject(Router);
@@ -159,7 +161,7 @@ export class CheckoutComponent {
     this.api.placeOrder({
       ...v,
       promoCode: this.promo()?.code,
-      items: this.cart.lines().map(l => ({ productId: l.product.id!, quantity: l.quantity })),
+      items: this.cart.lines().map(l => ({ productId: l.product.id!, quantity: l.quantity, decantMl: l.decantMl })),
     }).subscribe({
       next: res => {
         this.cart.clear();

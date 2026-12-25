@@ -4,30 +4,37 @@ import jakarta.validation.Valid;
 import ma.ambremusc.model.*;
 import ma.ambremusc.repo.*;
 import ma.ambremusc.service.MaisonService;
+import ma.ambremusc.service.OrderService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 /** API d'administration (jeton Bearer obtenu via /api/auth/login, rôle ADMIN). */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
     private final ProductRepository products;
-    private final CategoryRepository categories;
+    private final LabelRepository labels;
     private final PromoRepository promos;
     private final OrderRepository orders;
     private final MaisonRepository maisons;
     private final MaisonService maisonService;
+    private final OrderService orderService;
 
-    public AdminController(ProductRepository products, CategoryRepository categories,
+    public AdminController(ProductRepository products, LabelRepository labels,
                            PromoRepository promos, OrderRepository orders,
-                           MaisonRepository maisons, MaisonService maisonService) {
+                           MaisonRepository maisons, MaisonService maisonService,
+                           OrderService orderService) {
+        this.orderService = orderService;
         this.maisons = maisons;
         this.maisonService = maisonService;
         this.products = products;
-        this.categories = categories;
+        this.labels = labels;
         this.promos = promos;
         this.orders = orders;
     }
@@ -44,7 +51,8 @@ public class AdminController {
     public Product createProduct(@Valid @RequestBody Product p) {
         if (products.existsBySlug(p.getSlug())) throw conflict("Ce slug est déjà utilisé");
         p.setId(null);
-        p.setCategory(resolveCategory(p));
+        p.setDecants(resolveDecants(p));
+        p.setLabels(resolveLabels(p));
         p.setMaison(resolveMaison(p));
         return products.save(p);
     }
@@ -54,7 +62,8 @@ public class AdminController {
         if (!products.existsById(id)) throw notFound();
         p.setId(id);
         p.setLegacyBrand(null); // la maison choisie dans l'admin remplace l'ancienne marque texte
-        p.setCategory(resolveCategory(p));
+        p.setDecants(resolveDecants(p));
+        p.setLabels(resolveLabels(p));
         p.setMaison(resolveMaison(p));
         return products.save(p);
     }
@@ -63,30 +72,36 @@ public class AdminController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProduct(@PathVariable Long id) { products.deleteById(id); }
 
-    // ---- Catégories ----
-    @GetMapping("/categories")
-    public List<Category> allCategories() { return categories.findAllByOrderBySortOrderAscIdAsc(); }
+    // ---- Labels ----
+    @GetMapping("/labels")
+    public List<Label> allLabels() { return labels.findAllByOrderBySortOrderAscIdAsc(); }
 
-    @PostMapping("/categories")
+    @PostMapping("/labels")
     @ResponseStatus(HttpStatus.CREATED)
-    public Category createCategory(@Valid @RequestBody Category c) {
-        if (categories.existsBySlug(c.getSlug())) throw conflict("Ce slug est déjà utilisé");
-        c.setId(null);
-        return categories.save(c);
+    public Label createLabel(@Valid @RequestBody Label l) {
+        if (labels.existsBySlug(l.getSlug())) throw conflict("Ce slug est déjà utilisé");
+        l.setId(null);
+        l.setSexe(false); // Homme, Femme, Unisexe et Décante sont fixes
+        l.setDecante(false);
+        return labels.save(l);
     }
 
-    @PutMapping("/categories/{id}")
-    public Category updateCategory(@PathVariable Long id, @Valid @RequestBody Category c) {
-        if (!categories.existsById(id)) throw notFound();
-        c.setId(id);
-        return categories.save(c);
+    @PutMapping("/labels/{id}")
+    public Label updateLabel(@PathVariable Long id, @Valid @RequestBody Label l) {
+        Label existing = labels.findById(id).orElseThrow(this::notFound);
+        l.setId(id);
+        l.setSexe(existing.isSexe());
+        l.setDecante(existing.isDecante());
+        return labels.save(l);
     }
 
-    @DeleteMapping("/categories/{id}")
+    @DeleteMapping("/labels/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteCategory(@PathVariable Long id) {
-        if (products.countByCategoryId(id) > 0) throw conflict("Cette catégorie contient encore des produits");
-        categories.deleteById(id);
+    public void deleteLabel(@PathVariable Long id) {
+        if (labels.findById(id).filter(l -> l.isSexe() || l.isDecante()).isPresent())
+            throw conflict("Les labels de sexe et le label Décante ne peuvent pas être supprimés");
+        if (products.countByLabelsId(id) > 0) throw conflict("Ce label est encore utilisé par des produits");
+        labels.deleteById(id);
     }
 
     // ---- Maisons de parfum ----
@@ -157,17 +172,40 @@ public class AdminController {
 
     @PatchMapping("/orders/{id}/status")
     public CustomerOrder setStatus(@PathVariable Long id, @RequestBody Map<String, OrderStatus> body) {
-        CustomerOrder o = orders.findById(id).orElseThrow(this::notFound);
         if (body.get("status") == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Statut manquant");
-        o.setStatus(body.get("status"));
-        return orders.save(o);
+        return orderService.changeStatus(id, body.get("status"));
     }
 
-    private Category resolveCategory(Product p) {
-        if (p.getCategory() == null || p.getCategory().getId() == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Catégorie obligatoire");
-        return categories.findById(p.getCategory().getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Catégorie inconnue"));
+    private Set<Decant> resolveDecants(Product p) {
+        Map<Integer, Decant> byVolume = new TreeMap<>();
+        if (p.getDecants() != null) {
+            for (Decant d : p.getDecants()) {
+                if (d == null || d.volumeMl() == null || !Decant.VOLUMES.contains(d.volumeMl()))
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Capacités de décante possibles : 5, 10 ou 20 ml");
+                if (d.price() == null || d.price().signum() <= 0)
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indiquez le prix de la décante de " + d.volumeMl() + " ml");
+                if (byVolume.put(d.volumeMl(), d) != null)
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La décante de " + d.volumeMl() + " ml est en double");
+            }
+        }
+        return new LinkedHashSet<>(byVolume.values());
+    }
+
+    private Set<Label> resolveLabels(Product p) {
+        Set<Label> found = new LinkedHashSet<>();
+        if (p.getLabels() != null) {
+            for (Label l : p.getLabels()) {
+                if (l == null || l.getId() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Label inconnu");
+                found.add(labels.findById(l.getId())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Label inconnu")));
+            }
+        }
+        if (found.stream().filter(Label::isSexe).count() != 1)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choisissez le sexe : Homme, Femme ou Unisexe");
+        // « Décante » suit la case à cocher de la fiche, jamais le choix des labels.
+        found.removeIf(Label::isDecante);
+        if (!p.getDecants().isEmpty()) labels.findFirstByDecanteTrue().ifPresent(found::add);
+        return found;
     }
 
     private Maison resolveMaison(Product p) {

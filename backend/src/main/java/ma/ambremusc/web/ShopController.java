@@ -2,11 +2,11 @@ package ma.ambremusc.web;
 
 import jakarta.validation.Valid;
 import ma.ambremusc.config.ShopProperties;
-import ma.ambremusc.model.Category;
+import ma.ambremusc.model.Label;
 import ma.ambremusc.model.CustomerOrder;
 import ma.ambremusc.model.Product;
 import ma.ambremusc.model.Promo;
-import ma.ambremusc.repo.CategoryRepository;
+import ma.ambremusc.repo.LabelRepository;
 import ma.ambremusc.repo.MaisonRepository;
 import ma.ambremusc.repo.ProductRepository;
 import ma.ambremusc.service.OrderService;
@@ -19,40 +19,45 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** API publique de la boutique. */
 @RestController
 @RequestMapping("/api")
 public class ShopController {
     private final ProductRepository products;
-    private final CategoryRepository categories;
+    private final LabelRepository labels;
     private final MaisonRepository maisons;
     private final OrderService orderService;
     private final PromoService promoService;
     private final ShopProperties shop;
 
-    public ShopController(ProductRepository products, CategoryRepository categories, MaisonRepository maisons, OrderService orderService,
+    public ShopController(ProductRepository products, LabelRepository labels, MaisonRepository maisons, OrderService orderService,
                           PromoService promoService, ShopProperties shop) {
         this.products = products;
-        this.categories = categories;
+        this.labels = labels;
         this.maisons = maisons;
         this.orderService = orderService;
         this.promoService = promoService;
         this.shop = shop;
     }
 
-    @GetMapping("/categories")
-    public List<Category> categories() { return categories.findAllByOrderBySortOrderAscIdAsc(); }
+    @GetMapping("/labels")
+    public List<Label> labels() { return labels.findAllByOrderBySortOrderAscIdAsc(); }
 
     /** Maisons ayant des produits en boutique, la plus représentée d'abord. */
     @GetMapping("/maisons")
     public List<MaisonRepository.Usage> maisons() { return maisons.findPublicByUsage(); }
 
+    /** Plusieurs labels possibles (label=homme,parfums-de-niche) : le produit doit les porter tous. */
     @GetMapping("/products")
-    public List<Product> list(@RequestParam(required = false) String category,
+    public List<Product> list(@RequestParam(required = false) List<String> label,
                               @RequestParam(required = false) String maison,
                               @RequestParam(required = false) String q) {
-        return products.search(blankToNull(category), blankToNull(maison), blankToNull(q));
+        Set<String> slugs = label == null ? Set.of()
+                : label.stream().map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+        return products.search(slugs, slugs.size(), blankToNull(maison), blankToNull(q));
     }
 
     @GetMapping("/products/{slug}")

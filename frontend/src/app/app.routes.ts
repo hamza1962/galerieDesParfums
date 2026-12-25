@@ -29,7 +29,7 @@ export const routes: Routes = [
       { path: 'commandes', loadComponent: () => import('./pages/admin/admin-orders.component').then(m => m.AdminOrdersComponent) },
       { path: 'produits', loadComponent: () => import('./pages/admin/admin-products.component').then(m => m.AdminProductsComponent) },
       { path: 'maisons', loadComponent: () => import('./pages/admin/admin-maisons.component').then(m => m.AdminMaisonsComponent) },
-      { path: 'categories', loadComponent: () => import('./pages/admin/admin-categories.component').then(m => m.AdminCategoriesComponent) },
+      { path: 'labels', loadComponent: () => import('./pages/admin/admin-labels.component').then(m => m.AdminLabelsComponent) },
       { path: 'promos', loadComponent: () => import('./pages/admin/admin-promos.component').then(m => m.AdminPromosComponent) },
     ],
   },

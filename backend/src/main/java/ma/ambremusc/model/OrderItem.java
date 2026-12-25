@@ -13,6 +13,8 @@ public class OrderItem {
     private String productName;
     private BigDecimal unitPrice;
     private int quantity;
+    /** Capacité de la décante commandée, ou null pour un flacon entier. */
+    private Integer decantMl;
 
     public Long getId() { return id; }
     public CustomerOrder getOrder() { return order; }
@@ -25,4 +27,6 @@ public class OrderItem {
     public void setUnitPrice(BigDecimal unitPrice) { this.unitPrice = unitPrice; }
     public int getQuantity() { return quantity; }
     public void setQuantity(int quantity) { this.quantity = quantity; }
+    public Integer getDecantMl() { return decantMl; }
+    public void setDecantMl(Integer decantMl) { this.decantMl = decantMl; }
 }

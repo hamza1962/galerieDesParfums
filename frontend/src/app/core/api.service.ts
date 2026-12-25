@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
 import {
-  Category, Maison, Order, OrderRequest, OrderResult, OrderStatus, Product, Promo, PromoCheck, ShopInfo,
+  Label, Maison, Order, OrderRequest, OrderResult, OrderStatus, Product, Promo, PromoCheck, ShopInfo,
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -11,14 +11,15 @@ export class ApiService {
   private shopInfo$?: Observable<ShopInfo>;
 
   // ---- Boutique ----
-  categories() { return this.http.get<Category[]>('/api/categories'); }
+  labels() { return this.http.get<Label[]>('/api/labels'); }
 
   /** Maisons présentes en boutique, la plus représentée d'abord. */
   maisons() { return this.http.get<Maison[]>('/api/maisons'); }
 
-  products(filter: { category?: string; maison?: string; q?: string } = {}) {
+  /** Avec plusieurs labels, seuls les produits qui les portent tous sont renvoyés. */
+  products(filter: { labels?: string[]; maison?: string; q?: string } = {}) {
     let params = new HttpParams();
-    if (filter.category) params = params.set('category', filter.category);
+    if (filter.labels?.length) params = params.set('label', filter.labels.join(','));
     if (filter.maison) params = params.set('maison', filter.maison);
     if (filter.q) params = params.set('q', filter.q);
     return this.http.get<Product[]>('/api/products', { params });
@@ -53,12 +54,12 @@ export class ApiService {
   }
   deleteProduct(id: number) { return this.http.delete<void>(`/api/admin/products/${id}`); }
 
-  adminCategories() { return this.http.get<Category[]>('/api/admin/categories'); }
-  saveCategory(c: Category) {
-    return c.id ? this.http.put<Category>(`/api/admin/categories/${c.id}`, c)
-                : this.http.post<Category>('/api/admin/categories', c);
+  adminLabels() { return this.http.get<Label[]>('/api/admin/labels'); }
+  saveLabel(l: Label) {
+    return l.id ? this.http.put<Label>(`/api/admin/labels/${l.id}`, l)
+                : this.http.post<Label>('/api/admin/labels', l);
   }
-  deleteCategory(id: number) { return this.http.delete<void>(`/api/admin/categories/${id}`); }
+  deleteLabel(id: number) { return this.http.delete<void>(`/api/admin/labels/${id}`); }
 
   /** Toutes les maisons, la plus utilisée d'abord. */
   adminMaisons() { return this.http.get<Maison[]>('/api/admin/maisons'); }

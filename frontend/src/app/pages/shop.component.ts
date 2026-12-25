@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { combineLatest, debounceTime, map, switchMap } from 'rxjs';
 import { ApiService } from '../core/api.service';
 import { I18nService, TranslatePipe } from '../core/i18n.service';
+import { Label } from '../core/models';
 import { SeoService } from '../core/seo.service';
 import { ProductCardComponent } from '../shared/product-card.component';
 
@@ -14,12 +15,13 @@ import { ProductCardComponent } from '../shared/product-card.component';
   imports: [FormsModule, RouterLink, TranslatePipe, ProductCardComponent],
   template: `
     <div class="container">
-      <h1>{{ currentCategoryName() || ('shop.title' | t) }}</h1>
+      <h1>{{ currentTitle() || ('shop.title' | t) }}</h1>
       <div class="filters">
         <div class="chips">
-          <a [routerLink]="[]" [queryParams]="{ categorie: null }" queryParamsHandling="merge" [class.on]="!category()">{{ 'shop.all' | t }}</a>
-          @for (c of categories(); track c.id) {
-            <a [routerLink]="[]" [queryParams]="{ categorie: c.slug }" queryParamsHandling="merge" [class.on]="category() === c.slug">{{ i18n.pick(c, 'name') }}</a>
+          <a [routerLink]="[]" [queryParams]="{ labels: null }" queryParamsHandling="merge" [class.on]="!selected().length">{{ 'shop.all' | t }}</a>
+          @for (l of labels(); track l.id) {
+            <a [routerLink]="[]" [queryParams]="{ labels: toggled(l) }" queryParamsHandling="merge"
+               [class.on]="selected().includes(l.slug)" [attr.aria-current]="selected().includes(l.slug) || null">{{ i18n.pick(l, 'name') }}</a>
           }
         </div>
         <div class="right">
@@ -59,28 +61,39 @@ export class ShopComponent {
   readonly i18n = inject(I18nService);
   private seo = inject(SeoService);
 
-  readonly categories = toSignal(this.api.categories(), { initialValue: [] });
+  readonly labels = toSignal(this.api.labels(), { initialValue: [] });
   readonly maisons = toSignal(this.api.maisons(), { initialValue: [] });
-  readonly category = toSignal(this.route.queryParamMap.pipe(map(m => m.get('categorie'))), { initialValue: null });
+  private labelParam = toSignal(this.route.queryParamMap.pipe(map(m => m.get('labels') ?? '')), { initialValue: '' });
+  /** Labels cochés ; le produit doit les porter tous. */
+  readonly selected = computed(() => this.labelParam().split(',').filter(Boolean));
   readonly maison = toSignal(this.route.queryParamMap.pipe(map(m => m.get('maison'))), { initialValue: null });
   readonly q = signal('');
   readonly products = toSignal(
-    combineLatest([toObservable(this.category), toObservable(this.maison), toObservable(this.q).pipe(debounceTime(250))]).pipe(
-      switchMap(([category, maison, q]) => this.api.products({ category: category ?? undefined, maison: maison ?? undefined, q })),
+    combineLatest([toObservable(this.selected), toObservable(this.maison), toObservable(this.q).pipe(debounceTime(250))]).pipe(
+      switchMap(([labels, maison, q]) => this.api.products({ labels, maison: maison ?? undefined, q })),
     ),
   );
-  readonly currentCategoryName = computed(() => {
-    const c = this.categories().find(x => x.slug === this.category());
+  readonly currentTitle = computed(() => {
+    const chosen = this.labels().filter(l => this.selected().includes(l.slug));
     const m = this.maisons().find(x => x.slug === this.maison());
-    return [c ? this.i18n.pick(c, 'name') : '', m?.name ?? ''].filter(Boolean).join(' · ');
+    return [this.i18n.labelNames(chosen), m?.name ?? ''].filter(Boolean).join(' · ');
   });
   private router = inject(Router);
+
+  /** Paramètre d'URL après un clic sur un label : l'ajoute, ou le retire s'il est déjà choisi. */
+  toggled(l: Label): string | null {
+    const s = this.selected();
+    if (s.includes(l.slug)) return s.filter(x => x !== l.slug).join(',') || null;
+    // Un parfum n'a qu'un sexe : choisir Femme remplace Homme.
+    const kept = l.sexe ? s.filter(x => !this.labels().find(o => o.slug === x)?.sexe) : s;
+    return [...kept, l.slug].join(',');
+  }
 
   setMaison(slug: string) {
     this.router.navigate([], { queryParams: { maison: slug || null }, queryParamsHandling: 'merge' });
   }
 
   constructor() {
-    effect(() => this.seo.set(this.currentCategoryName() || this.i18n.t('shop.title'), this.i18n.t('home.subtitle')));
+    effect(() => this.seo.set(this.currentTitle() || this.i18n.t('shop.title'), this.i18n.t('home.subtitle')));
   }
 }

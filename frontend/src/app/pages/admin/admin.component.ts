@@ -17,7 +17,7 @@ import { AuthService } from '../../core/auth.service';
         <a routerLink="commandes" routerLinkActive="on">Commandes</a>
         <a routerLink="produits" routerLinkActive="on">Produits</a>
         <a routerLink="maisons" routerLinkActive="on">Maisons</a>
-        <a routerLink="categories" routerLinkActive="on">Catégories</a>
+        <a routerLink="labels" routerLinkActive="on">Labels</a>
         <a routerLink="promos" routerLinkActive="on">Promos</a>
       </nav>
       <router-outlet />

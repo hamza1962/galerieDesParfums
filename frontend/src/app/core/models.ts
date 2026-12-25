@@ -1,10 +1,18 @@
-export interface Category {
+/** Un produit peut porter plusieurs labels, ex. « Homme » et « Parfums de niche ». */
+export interface Label {
   id?: number;
   slug: string;
   nameFr: string;
   nameAr: string;
   sortOrder: number;
+  /** Homme, Femme ou Unisexe : un seul par produit, choisi dans la liste « Sexe ». */
+  sexe?: boolean;
+  /** « Décante » : posé automatiquement selon la case de la fiche produit. */
+  decante?: boolean;
 }
+
+/** Capacité vendue en décante, avec son prix. */
+export interface Decant { volumeMl: number; price: number; }
 
 export interface Maison {
   id?: number;
@@ -14,8 +22,6 @@ export interface Maison {
   /** Nombre de produits de cette maison (fourni par les listes triées). */
   productCount?: number;
 }
-
-export type Gender = 'HOMME' | 'FEMME' | 'MIXTE';
 
 export interface Product {
   id?: number;
@@ -28,8 +34,8 @@ export interface Product {
   topNotes?: string;
   heartNotes?: string;
   baseNotes?: string;
-  category: Category | null;
-  gender: Gender;
+  labels: Label[];
+  decants?: Decant[];
   price: number;
   oldPrice?: number | null;
   volumeMl?: number | null;
@@ -82,7 +88,7 @@ export interface OrderRequest {
   address: string;
   note?: string;
   promoCode?: string;
-  items: { productId: number; quantity: number }[];
+  items: { productId: number; quantity: number; decantMl?: number }[];
 }
 
 export interface OrderResult {
@@ -112,5 +118,5 @@ export interface Order {
   freeSample: boolean;
   status: OrderStatus;
   createdAt: string;
-  items: { productId: number; productName: string; unitPrice: number; quantity: number }[];
+  items: { productId: number; productName: string; unitPrice: number; quantity: number; decantMl?: number | null }[];
 }

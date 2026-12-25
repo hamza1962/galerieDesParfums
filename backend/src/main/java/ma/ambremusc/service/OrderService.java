@@ -2,7 +2,9 @@ package ma.ambremusc.service;
 
 import ma.ambremusc.config.ShopProperties;
 import ma.ambremusc.model.CustomerOrder;
+import ma.ambremusc.model.Decant;
 import ma.ambremusc.model.OrderItem;
+import ma.ambremusc.model.OrderStatus;
 import ma.ambremusc.model.Product;
 import ma.ambremusc.model.Promo;
 import ma.ambremusc.repo.OrderRepository;
@@ -53,17 +55,28 @@ public class OrderService {
             Product p = products.findById(line.productId())
                     .filter(Product::isActive)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Produit introuvable : " + line.productId()));
-            if (p.getStock() < line.quantity()) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant pour " + p.getNameFr());
+            BigDecimal unitPrice;
+            if (line.decantMl() != null) {
+                // Les décantes ne touchent pas au stock, qui compte les flacons entiers.
+                unitPrice = p.getDecants().stream().filter(d -> line.decantMl().equals(d.volumeMl())).findFirst()
+                        .map(Decant::price)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                                p.getNameFr() + " n'est plus disponible en décante de " + line.decantMl() + " ml"));
+            } else {
+                if (p.getStock() < line.quantity()) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant pour " + p.getNameFr());
+                }
+                p.setStock(p.getStock() - line.quantity());
+                unitPrice = p.getPrice();
             }
-            p.setStock(p.getStock() - line.quantity());
             OrderItem item = new OrderItem();
             item.setProductId(p.getId());
             item.setProductName(p.getNameFr());
-            item.setUnitPrice(p.getPrice());
+            item.setUnitPrice(unitPrice);
+            item.setDecantMl(line.decantMl());
             item.setQuantity(line.quantity());
             order.addItem(item);
-            subtotal = subtotal.add(p.getPrice().multiply(BigDecimal.valueOf(line.quantity())));
+            subtotal = subtotal.add(unitPrice.multiply(BigDecimal.valueOf(line.quantity())));
         }
 
         BigDecimal discount = BigDecimal.ZERO;
@@ -83,6 +96,33 @@ public class OrderService {
         order.setReference("GP-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE) + "-"
                 + (100000 + random.nextInt(900000)));
         return orders.save(order);
+    }
+
+    /**
+     * Change le statut et garde le stock juste : annuler remet les articles en stock,
+     * rétablir une commande annulée les reprend (erreur 409 si le stock ne suffit plus).
+     */
+    @Transactional
+    public CustomerOrder changeStatus(Long id, OrderStatus status) {
+        CustomerOrder order = orders.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        boolean wasCancelled = order.getStatus() == OrderStatus.ANNULEE;
+        boolean cancelled = status == OrderStatus.ANNULEE;
+        if (wasCancelled != cancelled) {
+            for (OrderItem item : order.getItems()) {
+                if (item.getDecantMl() != null) continue; // décante : pas de stock à suivre
+                // Produit supprimé depuis la commande : plus de stock à suivre.
+                Product p = products.findById(item.getProductId()).orElse(null);
+                if (p == null) continue;
+                int stock = p.getStock() + (cancelled ? item.getQuantity() : -item.getQuantity());
+                if (stock < 0) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant pour " + p.getNameFr());
+                }
+                p.setStock(stock);
+            }
+        }
+        order.setStatus(status);
+        return order;
     }
 
     static String normalize(String s) {

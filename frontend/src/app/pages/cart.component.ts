@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { CartService } from '../core/cart.service';
+import { CartService, lineKey, unitPrice } from '../core/cart.service';
 import { ApiService } from '../core/api.service';
 import { I18nService, TranslatePipe } from '../core/i18n.service';
 import { SeoService } from '../core/seo.service';
@@ -19,20 +19,21 @@ import { ProductImageComponent } from '../shared/product-image.component';
         <a routerLink="/boutique" class="btn">{{ 'cart.continue' | t }}</a>
       } @else {
         <ul class="lines">
-          @for (l of cart.lines(); track l.product.id) {
+          @for (l of cart.lines(); track key(l)) {
             <li>
               <app-product-image [product]="l.product" class="thumb" />
               <div class="info">
                 <a [routerLink]="['/parfum', l.product.slug]">{{ i18n.pick(l.product, 'name') }}</a>
-                <div class="muted">{{ l.product.price }} {{ 'currency' | t }}</div>
+                @if (l.decantMl) { <div class="muted">{{ 'product.decant' | t }} {{ l.decantMl }} ml</div> }
+                <div class="muted">{{ price(l) }} {{ 'currency' | t }}</div>
               </div>
               <div class="qty">
-                <button class="ghost" (click)="cart.setQuantity(l.product.id!, l.quantity - 1)" aria-label="-">−</button>
+                <button class="ghost" (click)="cart.setQuantity(l, l.quantity - 1)" aria-label="-">−</button>
                 <span>{{ l.quantity }}</span>
-                <button class="ghost" (click)="cart.setQuantity(l.product.id!, l.quantity + 1)" aria-label="+">+</button>
+                <button class="ghost" (click)="cart.setQuantity(l, l.quantity + 1)" aria-label="+">+</button>
               </div>
-              <strong>{{ l.product.price * l.quantity }} {{ 'currency' | t }}</strong>
-              <button class="link" (click)="cart.remove(l.product.id!)">{{ 'cart.remove' | t }}</button>
+              <strong>{{ price(l) * l.quantity }} {{ 'currency' | t }}</strong>
+              <button class="link" (click)="cart.remove(l)">{{ 'cart.remove' | t }}</button>
             </li>
           }
         </ul>
@@ -65,6 +66,8 @@ import { ProductImageComponent } from '../shared/product-image.component';
 })
 export class CartComponent {
   readonly cart = inject(CartService);
+  readonly key = lineKey;
+  readonly price = unitPrice;
   readonly i18n = inject(I18nService);
   private seo = inject(SeoService);
   readonly info = toSignal(inject(ApiService).shopInfo());
