@@ -1,0 +1,25 @@
+.banner { background: var(--plum); color: #f3e3f8; text-align: center; font-size: .82rem; padding: .5rem 1rem; }
+.site-header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.bar { display: flex; align-items: center; gap: 1.5rem; height: 84px; }
+.logo { display: block; line-height: 0; }
+.logo img { height: 64px; width: auto; }
+.footer-logo { height: 80px; width: auto; }
+nav { display: flex; gap: 1.2rem; flex: 1; }
+nav a { text-decoration: none; color: var(--muted); }
+nav a.on, nav a:hover { color: var(--ink); }
+.tools { display: flex; align-items: center; gap: .8rem; }
+.cart-link { text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: .3rem; }
+.count { background: var(--accent); color: #fff; border-radius: 99px; font-size: .75rem; padding: .05rem .45rem; }
+@media (max-width: 700px) {
+  .bar { flex-wrap: wrap; height: auto; padding: .6rem 1rem; gap: .6rem; }
+  nav { order: 3; width: 100%; justify-content: space-around; }
+  .tools { margin-inline-start: auto; }
+  .logo img { height: 48px; }
+  .cart-link span { display: none; }
+}
+main { min-height: 60vh; padding-bottom: 4rem; }
+.site-footer { background: linear-gradient(135deg, #3b0a4a, #5a0670); color: #eddcf3; padding: 2.5rem 0; }
+.site-footer a { color: #f0c8fa; }
+.small { font-size: .8rem; opacity: .7; }
+.wa-float { position: fixed; bottom: 1.2rem; inset-inline-end: 1.2rem; background: #25d366; width: 56px; height: 56px;
+            border-radius: 50%; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.2); z-index: 20; }

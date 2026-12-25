@@ -1,0 +1,95 @@
+package ma.ambremusc.web;
+
+import jakarta.validation.Valid;
+import ma.ambremusc.config.ShopProperties;
+import ma.ambremusc.model.Category;
+import ma.ambremusc.model.CustomerOrder;
+import ma.ambremusc.model.Product;
+import ma.ambremusc.model.Promo;
+import ma.ambremusc.repo.CategoryRepository;
+import ma.ambremusc.repo.MaisonRepository;
+import ma.ambremusc.repo.ProductRepository;
+import ma.ambremusc.service.OrderService;
+import ma.ambremusc.service.PromoService;
+import ma.ambremusc.web.dto.OrderRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** API publique de la boutique. */
+@RestController
+@RequestMapping("/api")
+public class ShopController {
+    private final ProductRepository products;
+    private final CategoryRepository categories;
+    private final MaisonRepository maisons;
+    private final OrderService orderService;
+    private final PromoService promoService;
+    private final ShopProperties shop;
+
+    public ShopController(ProductRepository products, CategoryRepository categories, MaisonRepository maisons, OrderService orderService,
+                          PromoService promoService, ShopProperties shop) {
+        this.products = products;
+        this.categories = categories;
+        this.maisons = maisons;
+        this.orderService = orderService;
+        this.promoService = promoService;
+        this.shop = shop;
+    }
+
+    @GetMapping("/categories")
+    public List<Category> categories() { return categories.findAllByOrderBySortOrderAscIdAsc(); }
+
+    /** Maisons ayant des produits en boutique, la plus représentée d'abord. */
+    @GetMapping("/maisons")
+    public List<MaisonRepository.Usage> maisons() { return maisons.findPublicByUsage(); }
+
+    @GetMapping("/products")
+    public List<Product> list(@RequestParam(required = false) String category,
+                              @RequestParam(required = false) String maison,
+                              @RequestParam(required = false) String q) {
+        return products.search(blankToNull(category), blankToNull(maison), blankToNull(q));
+    }
+
+    @GetMapping("/products/{slug}")
+    public Product get(@PathVariable String slug) {
+        return products.findBySlugAndActiveTrue(slug)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping("/shop-info")
+    public ShopProperties info() { return shop; }
+
+    @GetMapping("/delivery-fee")
+    public Map<String, Object> fee(@RequestParam String city) {
+        return Map.of("city", city, "fee", orderService.deliveryFeeFor(city));
+    }
+
+    /** Vérifie un code promo pour le panier courant, sans le consommer. */
+    @GetMapping("/promos/check")
+    public Map<String, Object> checkPromo(@RequestParam String code, @RequestParam BigDecimal subtotal) {
+        Promo p = promoService.validate(code, subtotal);
+        Map<String, Object> m = new HashMap<>();
+        m.put("code", p.getCode());
+        m.put("type", p.getType());
+        m.put("amount", p.getAmount());
+        m.put("discount", promoService.discountFor(p, subtotal));
+        m.put("descriptionFr", p.getDescriptionFr());
+        m.put("descriptionAr", p.getDescriptionAr());
+        return m;
+    }
+
+    @PostMapping("/orders")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> order(@Valid @RequestBody OrderRequest req) {
+        CustomerOrder o = orderService.place(req);
+        return Map.of("reference", o.getReference(), "subtotal", o.getSubtotal(), "discount", o.getDiscount(),
+                "deliveryFee", o.getDeliveryFee(), "total", o.getTotal(), "freeSample", o.isFreeSample());
+    }
+
+    private static String blankToNull(String s) { return s == null || s.isBlank() ? null : s.trim(); }
+}

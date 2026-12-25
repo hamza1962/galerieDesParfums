@@ -1,0 +1,12 @@
+# Profil production : PostgreSQL. Lancer avec SPRING_PROFILES_ACTIVE=prod
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+admin:
+  password: ""

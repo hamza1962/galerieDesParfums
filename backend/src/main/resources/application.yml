@@ -1,0 +1,36 @@
+server:
+  port: 8080
+  error:
+    include-message: always
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/parfumerie;MODE=PostgreSQL}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+app:
+  cors-origins: ${CORS_ORIGINS:http://localhost:4200}
+  upload-dir: ${UPLOAD_DIR:./uploads}
+
+admin:
+  username: ${ADMIN_USERNAME:admin}
+  password-hash: ${ADMIN_PASSWORD_HASH:}
+  # Uniquement pour le développement local : en production, utiliser ADMIN_PASSWORD_HASH.
+  password: ${ADMIN_PASSWORD:admin-local-2026}
+
+shop:
+  local-city: Fès
+  local-delivery-fee: 15
+  other-delivery-fee: 35
+  free-sample-threshold: 400
+  whatsapp-number: "212600000000"
+  delivery-delay: 24-48h

@@ -1,0 +1,93 @@
+package ma.ambremusc.service;
+
+import ma.ambremusc.config.ShopProperties;
+import ma.ambremusc.model.CustomerOrder;
+import ma.ambremusc.model.OrderItem;
+import ma.ambremusc.model.Product;
+import ma.ambremusc.model.Promo;
+import ma.ambremusc.repo.OrderRepository;
+import ma.ambremusc.repo.ProductRepository;
+import ma.ambremusc.web.dto.OrderRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import java.math.BigDecimal;
+import java.security.SecureRandom;
+import java.text.Normalizer;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+@Service
+public class OrderService {
+    private final ProductRepository products;
+    private final OrderRepository orders;
+    private final PromoService promoService;
+    private final ShopProperties shop;
+    private final SecureRandom random = new SecureRandom();
+
+    public OrderService(ProductRepository products, OrderRepository orders, PromoService promoService, ShopProperties shop) {
+        this.products = products;
+        this.orders = orders;
+        this.promoService = promoService;
+        this.shop = shop;
+    }
+
+    public BigDecimal deliveryFeeFor(String city) {
+        return normalize(city).equals(normalize(shop.localCity()))
+                ? shop.localDeliveryFee() : shop.otherDeliveryFee();
+    }
+
+    /** Les prix sont toujours recalculés côté serveur : on ne fait pas confiance au panier du navigateur. */
+    @Transactional
+    public CustomerOrder place(OrderRequest req) {
+        CustomerOrder order = new CustomerOrder();
+        order.setFullName(req.fullName().trim());
+        order.setPhone(req.phone().replaceAll("\\s", ""));
+        order.setCity(req.city().trim());
+        order.setAddress(req.address().trim());
+        order.setNote(req.note());
+
+        BigDecimal subtotal = BigDecimal.ZERO;
+        for (OrderRequest.Line line : req.items()) {
+            Product p = products.findById(line.productId())
+                    .filter(Product::isActive)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Produit introuvable : " + line.productId()));
+            if (p.getStock() < line.quantity()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant pour " + p.getNameFr());
+            }
+            p.setStock(p.getStock() - line.quantity());
+            OrderItem item = new OrderItem();
+            item.setProductId(p.getId());
+            item.setProductName(p.getNameFr());
+            item.setUnitPrice(p.getPrice());
+            item.setQuantity(line.quantity());
+            order.addItem(item);
+            subtotal = subtotal.add(p.getPrice().multiply(BigDecimal.valueOf(line.quantity())));
+        }
+
+        BigDecimal discount = BigDecimal.ZERO;
+        if (req.promoCode() != null && !req.promoCode().isBlank()) {
+            Promo promo = promoService.validate(req.promoCode(), subtotal);
+            discount = promoService.discountFor(promo, subtotal);
+            promo.setUsedCount(promo.getUsedCount() + 1);
+            order.setPromoCode(promo.getCode());
+        }
+
+        BigDecimal fee = deliveryFeeFor(req.city());
+        order.setSubtotal(subtotal);
+        order.setDiscount(discount);
+        order.setDeliveryFee(fee);
+        order.setTotal(subtotal.subtract(discount).add(fee));
+        order.setFreeSample(subtotal.subtract(discount).compareTo(shop.freeSampleThreshold()) >= 0);
+        order.setReference("GP-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE) + "-"
+                + (100000 + random.nextInt(900000)));
+        return orders.save(order);
+    }
+
+    static String normalize(String s) {
+        if (s == null) return "";
+        String n = Normalizer.normalize(s.trim().toLowerCase(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return n.equals("فاس") ? "fes" : n.replace("fez", "fes");
+    }
+}
