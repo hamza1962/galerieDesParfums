@@ -3,10 +3,14 @@ package ma.ambremusc.service;
 import ma.ambremusc.config.ShopProperties;
 import ma.ambremusc.model.CustomerOrder;
 import ma.ambremusc.model.Decant;
+import ma.ambremusc.model.GenericPack;
+import ma.ambremusc.model.Label;
 import ma.ambremusc.model.OrderItem;
 import ma.ambremusc.model.OrderStatus;
+import ma.ambremusc.model.PackPerfume;
 import ma.ambremusc.model.Product;
 import ma.ambremusc.model.Promo;
+import ma.ambremusc.repo.GenericPackRepository;
 import ma.ambremusc.repo.OrderRepository;
 import ma.ambremusc.repo.ProductRepository;
 import ma.ambremusc.web.dto.OrderRequest;
@@ -19,16 +23,22 @@ import java.security.SecureRandom;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class OrderService {
     private final ProductRepository products;
     private final OrderRepository orders;
+    private final GenericPackRepository packs;
     private final PromoService promoService;
     private final ShopProperties shop;
     private final SecureRandom random = new SecureRandom();
 
-    public OrderService(ProductRepository products, OrderRepository orders, PromoService promoService, ShopProperties shop) {
+    public OrderService(ProductRepository products, OrderRepository orders, GenericPackRepository packs,
+                        PromoService promoService, ShopProperties shop) {
+        this.packs = packs;
         this.products = products;
         this.orders = orders;
         this.promoService = promoService;
@@ -52,6 +62,12 @@ public class OrderService {
 
         BigDecimal subtotal = BigDecimal.ZERO;
         for (OrderRequest.Line line : req.items()) {
+            if (line.packId() != null) {
+                OrderItem item = packItem(line);
+                order.addItem(item);
+                subtotal = subtotal.add(item.getUnitPrice().multiply(BigDecimal.valueOf(line.quantity())));
+                continue;
+            }
             Product p = products.findById(line.productId())
                     .filter(Product::isActive)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Produit introuvable : " + line.productId()));
@@ -98,6 +114,36 @@ public class OrderService {
         return orders.save(order);
     }
 
+    /** Pack Generic : prix du pack, et exactement le nombre de parfums prévu, tous disponibles en generic. */
+    private OrderItem packItem(OrderRequest.Line line) {
+        GenericPack pack = packs.findById(line.packId()).filter(GenericPack::isActive)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Ce pack n'est plus disponible"));
+        List<Long> ids = line.perfumeIds() == null ? List.of() : line.perfumeIds();
+        if (ids.size() != pack.getPerfumeCount()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ce pack demande " + pack.getPerfumeCount() + " parfum(s), vous en avez choisi " + ids.size());
+        }
+        Map<Long, Integer> quantities = new LinkedHashMap<>();
+        ids.forEach(id -> quantities.merge(id, 1, Integer::sum));
+        OrderItem item = new OrderItem();
+        quantities.forEach((id, quantity) -> {
+            Product p = products.findById(id)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Un parfum de votre pack n'est plus disponible"));
+            if (!p.isGeneric()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, p.getNameFr() + " n'est plus disponible en generic");
+            }
+            item.getPackPerfumes().add(new PackPerfume(p.getId(), p.getNameFr(),
+                    p.getMaison() == null ? null : p.getMaison().getName(),
+                    p.getLabels().stream().filter(Label::isSexe).map(Label::getNameFr).findFirst().orElse(null), quantity));
+        });
+        item.setPackId(pack.getId());
+        item.setPackVolumeMl(pack.getVolumeMl());
+        item.setProductName("Pack Generic " + pack.getPerfumeCount() + " × " + pack.getVolumeMl() + " ml");
+        item.setUnitPrice(pack.getPrice());
+        item.setQuantity(line.quantity());
+        return item;
+    }
+
     /**
      * Change le statut et garde le stock juste : annuler remet les articles en stock,
      * rétablir une commande annulée les reprend (erreur 409 si le stock ne suffit plus).
@@ -110,7 +156,8 @@ public class OrderService {
         boolean cancelled = status == OrderStatus.ANNULEE;
         if (wasCancelled != cancelled) {
             for (OrderItem item : order.getItems()) {
-                if (item.getDecantMl() != null) continue; // décante : pas de stock à suivre
+                // Décante ou pack Generic : pas de stock à suivre.
+                if (item.getDecantMl() != null || item.getPackId() != null) continue;
                 // Produit supprimé depuis la commande : plus de stock à suivre.
                 Product p = products.findById(item.getProductId()).orElse(null);
                 if (p == null) continue;

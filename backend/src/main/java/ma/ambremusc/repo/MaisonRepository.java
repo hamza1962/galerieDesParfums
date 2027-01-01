@@ -13,10 +13,10 @@ public interface MaisonRepository extends JpaRepository<Maison, Long> {
     /** Une maison avec son nombre de produits. */
     record Usage(Long id, String slug, String name, String country, long productCount) {}
 
-    /** Toutes les maisons, la plus utilisée d'abord (nombre de produits), puis par ordre alphabétique. */
+    /** Toutes les maisons, la plus utilisée d'abord (nombre de produits, hors parfums Generic seulement), puis par ordre alphabétique. */
     @Query("""
         select new ma.ambremusc.repo.MaisonRepository$Usage(m.id, m.slug, m.name, m.country, count(p))
-        from Maison m left join Product p on p.maison = m
+        from Maison m left join Product p on p.maison = m and p.genericOnly = false
         group by m.id, m.slug, m.name, m.country
         order by count(p) desc, lower(m.name) asc
         """)

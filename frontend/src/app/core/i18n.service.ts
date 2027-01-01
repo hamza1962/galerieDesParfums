@@ -11,6 +11,10 @@ const DICT: Record<string, { fr: string; ar: string }> = {
   'nav.shop': { fr: 'Boutique', ar: 'المتجر' },
   'nav.cart': { fr: 'Panier', ar: 'السلة' },
   'nav.faq': { fr: 'Questions fréquentes', ar: 'الأسئلة الشائعة' },
+  'nav.menu': { fr: 'Menu', ar: 'القائمة' },
+  'nav.close': { fr: 'Fermer', ar: 'إغلاق' },
+  'nav.search': { fr: 'Recherche', ar: 'بحث' },
+  'nav.faqShort': { fr: 'FAQ', ar: 'الأسئلة' },
   'lang.switch': { fr: 'العربية', ar: 'Français' },
   'banner': {
     fr: 'Paiement à la livraison partout au Maroc · Livraison {delay} · Échantillon offert dès {threshold} DH',
@@ -21,8 +25,12 @@ const DICT: Record<string, { fr: string; ar: string }> = {
     fr: 'Créateurs, ambres orientaux, ouds et bakhour, sélectionnés avec soin et livrés chez vous.',
     ar: 'عطور المصممين، العنبر الشرقي، العود والبخور، مختارة بعناية وتصلك إلى باب بيتك.',
   },
-  'home.cta': { fr: 'Découvrir la boutique', ar: 'اكتشف المتجر' },
   'home.featured': { fr: 'Nos coups de cœur', ar: 'اختياراتنا المفضلة' },
+  'home.discover': { fr: 'Découvrir', ar: 'اكتشف' },
+  'home.more': { fr: 'En savoir plus', ar: 'اعرف المزيد' },
+  'home.section': { fr: 'Parfums {name}', ar: '{name}' },
+  'home.prev': { fr: 'Précédent', ar: 'السابق' },
+  'home.next': { fr: 'Suivant', ar: 'التالي' },
   'home.labels': { fr: 'Parcourir par univers', ar: 'تصفح حسب التصنيف' },
   'home.why': { fr: 'Pourquoi commander chez nous', ar: 'لماذا تطلب منا' },
   'why.cod': { fr: 'Vous payez à la livraison, en espèces.', ar: 'تدفع عند الاستلام نقداً.' },
@@ -32,8 +40,45 @@ const DICT: Record<string, { fr: string; ar: string }> = {
   'shop.title': { fr: 'Tous nos parfums', ar: 'جميع عطورنا' },
   'shop.maison': { fr: 'Maison de parfum', ar: 'دار العطور' },
   'shop.allMaisons': { fr: 'Toutes les maisons', ar: 'جميع الدور' },
+  'maisons.title': { fr: 'Maisons de parfums', ar: 'دور العطور' },
+  'maisons.intro': { fr: 'Toutes les maisons disponibles chez nous. Choisissez-en une pour voir ses parfums.', ar: 'جميع دور العطور المتوفرة لدينا. اختر داراً لاكتشاف عطورها.' },
+  'maisons.one': { fr: '1 parfum', ar: 'عطر واحد' },
+  'maisons.count': { fr: '{n} parfums', ar: 'عدد العطور: {n}' },
+  'maisons.all': { fr: 'Voir toutes les maisons', ar: 'عرض جميع دور العطور' },
+  'maisons.empty': { fr: 'Aucune maison pour le moment.', ar: 'لا توجد دور عطور حالياً.' },
+  'maisons.notFound': { fr: 'Cette maison n\'a pas de parfum disponible chez nous.', ar: 'لا تتوفر لدينا عطور من هذه الدار.' },
+  'maisons.seoTitle': { fr: 'Parfums {name}', ar: 'عطور {name}' },
+  'maisons.seo': { fr: 'Les parfums {name} disponibles chez Galerie des Parfums. Paiement à la livraison partout au Maroc.', ar: 'عطور {name} المتوفرة لدى رواق العطور. الدفع عند الاستلام في جميع أنحاء المغرب.' },
+  'generic.nav': { fr: 'Generic', ar: 'جنيريك' },
+  'generic.title': { fr: 'Packs Generic', ar: 'باقات جنيريك' },
+  'generic.intro': { fr: 'Composez votre offre : choisissez un pack, puis les parfums que vous voulez y mettre.', ar: 'كوّن عرضك بنفسك: اختر باقة، ثم العطور التي تريدها فيها.' },
+  'generic.pack': { fr: 'Pack {n} parfums · {ml} ml', ar: 'باقة {n} × {ml} مل' },
+  'generic.packOne': { fr: 'Pack 1 parfum · {ml} ml', ar: 'باقة 1 × {ml} مل' },
+  'generic.number': { fr: 'Nombre de parfums', ar: 'عدد العطور' },
+  'generic.each': { fr: 'Contenance de chaque parfum', ar: 'سعة كل عطر' },
+  'generic.ml': { fr: '{n} ml', ar: '{n} مل' },
+  'generic.choosePack': { fr: 'Choisir ce pack', ar: 'اختر هذه الباقة' },
+  'generic.empty': { fr: 'Aucun pack disponible pour le moment.', ar: 'لا توجد باقات متوفرة حالياً.' },
+  'generic.notFound': { fr: 'Ce pack n\'est plus disponible.', ar: 'لم تعد هذه الباقة متوفرة.' },
+  'generic.allPacks': { fr: 'Voir tous les packs', ar: 'عرض جميع الباقات' },
+  'generic.noPerfumes': { fr: 'Aucun parfum disponible en generic pour le moment.', ar: 'لا توجد عطور جنيريك متوفرة حالياً.' },
+  'generic.brand': { fr: 'Marque', ar: 'الماركة' },
+  'generic.allBrands': { fr: 'Toutes les marques', ar: 'جميع الماركات' },
+  'generic.help': { fr: 'Vous pouvez mélanger les marques et prendre plusieurs fois le même parfum.', ar: 'يمكنك المزج بين الماركات واختيار العطر نفسه أكثر من مرة.' },
+  'generic.sexe': { fr: 'Sexe', ar: 'الجنس' },
+  'generic.more': { fr: 'Voir plus ({n})', ar: 'عرض المزيد ({n})' },
+  'generic.add': { fr: 'Ajouter {name}', ar: 'إضافة {name}' },
+  'generic.remove': { fr: 'Retirer {name}', ar: 'إزالة {name}' },
+  'generic.yourPack': { fr: 'Votre pack', ar: 'باقتك' },
+  'generic.progress': { fr: '{n} / {total} parfums choisis', ar: 'العطور المختارة: {n} من {total}' },
+  'generic.left': { fr: 'Encore {n} à choisir', ar: 'المتبقي: {n}' },
+  'generic.none': { fr: 'Aucun parfum choisi', ar: 'لم تختر أي عطر بعد' },
   'shop.all': { fr: 'Tout', ar: 'الكل' },
   'shop.search': { fr: 'Rechercher un parfum ou une maison', ar: 'ابحث عن عطر أو دار عطور' },
+  'shop.sort': { fr: 'Trier', ar: 'ترتيب' },
+  'shop.sortDefault': { fr: 'Tri par défaut', ar: 'الترتيب الافتراضي' },
+  'shop.sortAsc': { fr: 'Prix croissant', ar: 'السعر: من الأقل' },
+  'shop.sortDesc': { fr: 'Prix décroissant', ar: 'السعر: من الأعلى' },
   'shop.empty': { fr: 'Aucun produit ne correspond à votre recherche.', ar: 'لا توجد منتجات مطابقة لبحثك.' },
   'shop.count': { fr: '{n} produit(s)', ar: '{n} منتج' },
   'product.add': { fr: 'Ajouter au panier', ar: 'أضف إلى السلة' },
@@ -43,13 +88,15 @@ const DICT: Record<string, { fr: string; ar: string }> = {
   'product.top': { fr: 'Notes de tête', ar: 'المقدمة' },
   'product.heart': { fr: 'Notes de cœur', ar: 'القلب' },
   'product.base': { fr: 'Notes de fond', ar: 'القاعدة' },
+  'product.choose': { fr: 'Choisir un format', ar: 'اختر الحجم' },
+  'product.volume': { fr: 'Contenance', ar: 'السعة' },
+  'product.labels': { fr: 'Univers', ar: 'التصنيف' },
   'product.format': { fr: 'Format', ar: 'الحجم' },
   'product.bottle': { fr: 'Flacon', ar: 'قارورة' },
   'product.decant': { fr: 'Décante', ar: 'ديكانت' },
   'product.quantity': { fr: 'Quantité', ar: 'الكمية' },
   'product.askWhatsapp': { fr: 'Une question sur ce parfum ?', ar: 'لديك سؤال عن هذا العطر؟' },
   'product.notFound': { fr: 'Ce produit n\'existe pas ou n\'est plus disponible.', ar: 'هذا المنتج غير موجود أو لم يعد متوفراً.' },
-  'product.promo': { fr: 'Promo', ar: 'تخفيض' },
   'cart.title': { fr: 'Votre panier', ar: 'سلة التسوق' },
   'cart.empty': { fr: 'Votre panier est vide.', ar: 'سلتك فارغة.' },
   'cart.continue': { fr: 'Continuer mes achats', ar: 'متابعة التسوق' },
@@ -89,10 +136,22 @@ const DICT: Record<string, { fr: string; ar: string }> = {
   'faq.q4': { fr: 'Puis-je tester avant d\'acheter un grand flacon ?', ar: 'هل يمكنني التجربة قبل شراء قارورة كبيرة؟' },
   'faq.a4': { fr: 'Oui, nos échantillons de 10 ml sont faits pour ça.', ar: 'نعم، عيناتنا بحجم 10 مل مخصصة لذلك.' },
   'footer.rights': { fr: 'Tous droits réservés.', ar: 'جميع الحقوق محفوظة.' },
+  'footer.links': { fr: 'Liens utiles', ar: 'روابط مفيدة' },
   'footer.contact': { fr: 'Contact WhatsApp', ar: 'تواصل عبر واتساب' },
   'currency': { fr: 'DH', ar: 'درهم' },
   'loading': { fr: 'Chargement…', ar: 'جارٍ التحميل…' },
   'free': { fr: 'Offerte', ar: 'مجاني' },
+};
+
+/** Ajoute des textes chargés à la demande (administration). */
+export function addTexts(texts: Record<string, { fr: string; ar: string }>) { Object.assign(DICT, texts); }
+
+/** Pays des maisons, saisis en français dans l'admin. */
+const COUNTRIES_AR: Record<string, string> = {
+  'Allemagne': 'ألمانيا', 'Arabie saoudite': 'المملكة العربية السعودية', 'Australie': 'أستراليا', 'Canada': 'كندا', 'Espagne': 'إسبانيا',
+  'France': 'فرنسا', 'Italie': 'إيطاليا', 'Japon': 'اليابان', 'Liban': 'لبنان', 'Maroc': 'المغرب', 'Oman': 'عُمان', 'Pays-Bas': 'هولندا',
+  'Royaume-Uni': 'المملكة المتحدة', 'Suisse': 'سويسرا', 'Suède': 'السويد', 'Turquie': 'تركيا', 'Émirats arabes unis': 'الإمارات العربية المتحدة',
+  'États-Unis': 'الولايات المتحدة',
 };
 
 @Injectable({ providedIn: 'root' })
@@ -118,10 +177,19 @@ export class I18nService {
     return s;
   }
 
+  /** Nom d'un pack Generic, ex. « Pack 5 parfums · 30 ml ». */
+  packName(n: number, ml: number): string { return this.t(n === 1 ? 'generic.packOne' : 'generic.pack', { n, ml }); }
+
   /** Noms des labels d'un produit, ex. « Homme · Parfums de niche ». */
   labelNames(labels: Label[] | undefined): string {
     return (labels ?? []).map(l => this.pick(l, 'name')).join(' · ');
   }
+
+  /** « Homme », « Femme » ou « Unisexe » : deux parfums d'une marque peuvent porter le même nom, ex. 212 VIP. */
+  sexe(labels: Label[] | undefined): string { return this.pick(labels?.find(l => l.sexe), 'name'); }
+
+  /** Nom du pays dans la langue du site ; un pays inconnu reste tel qu'il a été saisi. */
+  country(name: string): string { return this.lang() === 'ar' ? COUNTRIES_AR[name] ?? name : name; }
 
   /** Choisit le champ FR ou AR d'un objet (ex. pick(p, 'name') → p.nameFr ou p.nameAr). */
   pick(obj: any, field: string): string {

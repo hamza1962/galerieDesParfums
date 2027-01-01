@@ -7,10 +7,17 @@ import { CartComponent } from './pages/cart.component';
 import { CheckoutComponent } from './pages/checkout.component';
 import { ConfirmationComponent } from './pages/confirmation.component';
 import { FaqComponent } from './pages/faq.component';
+import { MaisonsComponent } from './pages/maisons.component';
+import { GenericPacksComponent } from './pages/generic-packs.component';
+import { GenericPackComponent } from './pages/generic-pack.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'boutique', component: ShopComponent },
+  { path: 'maisons', component: MaisonsComponent },
+  { path: 'maisons/:maison', component: ShopComponent }, // la boutique, limitée à une maison
+  { path: 'generic', component: GenericPacksComponent },
+  { path: 'generic/:id', component: GenericPackComponent }, // choix des parfums du pack
   { path: 'parfum/:slug', component: ProductComponent },
   { path: 'panier', component: CartComponent },
   { path: 'commande', component: CheckoutComponent },
@@ -30,6 +37,8 @@ export const routes: Routes = [
       { path: 'produits', loadComponent: () => import('./pages/admin/admin-products.component').then(m => m.AdminProductsComponent) },
       { path: 'maisons', loadComponent: () => import('./pages/admin/admin-maisons.component').then(m => m.AdminMaisonsComponent) },
       { path: 'labels', loadComponent: () => import('./pages/admin/admin-labels.component').then(m => m.AdminLabelsComponent) },
+      { path: 'generic-packs', loadComponent: () => import('./pages/admin/admin-generic-packs.component').then(m => m.AdminGenericPacksComponent) },
+      { path: 'generic-parfums', loadComponent: () => import('./pages/admin/admin-generic-perfumes.component').then(m => m.AdminGenericPerfumesComponent) },
       { path: 'promos', loadComponent: () => import('./pages/admin/admin-promos.component').then(m => m.AdminPromosComponent) },
     ],
   },

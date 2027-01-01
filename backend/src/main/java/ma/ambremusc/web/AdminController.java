@@ -3,6 +3,7 @@ package ma.ambremusc.web;
 import jakarta.validation.Valid;
 import ma.ambremusc.model.*;
 import ma.ambremusc.repo.*;
+import ma.ambremusc.service.LabelService;
 import ma.ambremusc.service.MaisonService;
 import ma.ambremusc.service.OrderService;
 import org.springframework.http.HttpStatus;
@@ -25,11 +26,13 @@ public class AdminController {
     private final MaisonRepository maisons;
     private final MaisonService maisonService;
     private final OrderService orderService;
+    private final LabelService labelService;
 
     public AdminController(ProductRepository products, LabelRepository labels,
                            PromoRepository promos, OrderRepository orders,
                            MaisonRepository maisons, MaisonService maisonService,
-                           OrderService orderService) {
+                           OrderService orderService, LabelService labelService) {
+        this.labelService = labelService;
         this.orderService = orderService;
         this.maisons = maisons;
         this.maisonService = maisonService;
@@ -44,13 +47,15 @@ public class AdminController {
 
     // ---- Produits ----
     @GetMapping("/products")
-    public List<Product> allProducts() { return products.findAll(); }
+    public List<Product> allProducts() { return products.findByGenericOnlyFalse(); }
 
     @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
     public Product createProduct(@Valid @RequestBody Product p) {
         if (products.existsBySlug(p.getSlug())) throw conflict("Ce slug est déjà utilisé");
         p.setId(null);
+        p.setGenericOnly(false);
+        p.setGeneric(false); // se gère dans l'onglet « Parfums Generic »
         p.setDecants(resolveDecants(p));
         p.setLabels(resolveLabels(p));
         p.setMaison(resolveMaison(p));
@@ -59,8 +64,9 @@ public class AdminController {
 
     @PutMapping("/products/{id}")
     public Product updateProduct(@PathVariable Long id, @Valid @RequestBody Product p) {
-        if (!products.existsById(id)) throw notFound();
+        Product existing = products.findById(id).filter(o -> !o.isGenericOnly()).orElseThrow(this::notFound);
         p.setId(id);
+        p.setGeneric(existing.isGeneric()); // se gère dans l'onglet « Parfums Generic »
         p.setLegacyBrand(null); // la maison choisie dans l'admin remplace l'ancienne marque texte
         p.setDecants(resolveDecants(p));
         p.setLabels(resolveLabels(p));
@@ -97,11 +103,8 @@ public class AdminController {
 
     @DeleteMapping("/labels/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteLabel(@PathVariable Long id) {
-        if (labels.findById(id).filter(l -> l.isSexe() || l.isDecante()).isPresent())
-            throw conflict("Les labels de sexe et le label Décante ne peuvent pas être supprimés");
-        if (products.countByLabelsId(id) > 0) throw conflict("Ce label est encore utilisé par des produits");
-        labels.deleteById(id);
+    public void deleteLabel(@PathVariable Long id, @RequestParam(defaultValue = "false") boolean detach) {
+        labelService.delete(id, detach);
     }
 
     // ---- Maisons de parfum ----
@@ -130,7 +133,7 @@ public class AdminController {
     @DeleteMapping("/maisons/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMaison(@PathVariable Long id) {
-        if (products.countByMaisonId(id) > 0) throw conflict("Cette maison est utilisée par des produits");
+        if (products.countByMaisonId(id) > 0) throw conflict("Cette maison est utilisée par des produits ou des parfums Generic");
         maisons.deleteById(id);
     }
 

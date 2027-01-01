@@ -14,7 +14,7 @@ import { ProductImageComponent } from '../shared/product-image.component';
   standalone: true,
   imports: [RouterLink, TranslatePipe, ProductImageComponent],
   template: `
-    <div class="container">
+    <div class="page"><div class="container">
       @if (product(); as p) {
         @if (p === 'missing') {
           <h1>{{ 'product.notFound' | t }}</h1>
@@ -25,15 +25,9 @@ import { ProductImageComponent } from '../shared/product-image.component';
           </nav>
           <div class="layout">
             <app-product-image [product]="p" />
-            <div>
-              <div class="brand">@if (p.maison) { <a [routerLink]="['/boutique']" [queryParams]="{ maison: p.maison.slug }">{{ p.maison.name }}</a> }</div>
+            <div class="sheet">
+              <div class="brand">@if (p.maison) { <a [routerLink]="['/maisons', p.maison.slug]">{{ p.maison.name }}</a> }</div>
               <h1>{{ i18n.pick(p, 'name') }}</h1>
-              @if (p.volumeMl) { <div class="muted">{{ p.volumeMl }} ml</div> }
-              <div class="labels">
-                @for (l of p.labels; track l.id) {
-                  <a routerLink="/boutique" [queryParams]="{ labels: l.slug }">{{ i18n.pick(l, 'name') }}</a>
-                }
-              </div>
               <div class="price">
                 <strong>{{ price() }} {{ 'currency' | t }}</strong>
                 @if (p.oldPrice && !decantMl()) { <s>{{ p.oldPrice }} {{ 'currency' | t }}</s> }
@@ -75,8 +69,18 @@ import { ProductImageComponent } from '../shared/product-image.component';
                 </dl>
               }
 
+              <dl class="specs">
+                @if (p.maison) { <div><dt>{{ 'shop.maison' | t }}</dt><dd>{{ p.maison.name }}</dd></div> }
+                @if (p.volumeMl) { <div><dt>{{ 'product.volume' | t }}</dt><dd>{{ p.volumeMl }} ml</dd></div> }
+                <div><dt>{{ 'product.labels' | t }}</dt><dd>
+                  @for (l of p.labels; track l.id; let last = $last) {
+                    <a routerLink="/boutique" [queryParams]="{ labels: l.slug }">{{ i18n.pick(l, 'name') }}</a>{{ last ? '' : ', ' }}
+                  }
+                </dd></div>
+              </dl>
+
               @if (whatsappLink(); as link) {
-                <p><a [href]="link" target="_blank" rel="noopener">💬 {{ 'product.askWhatsapp' | t }}</a></p>
+                <p><a [href]="link" target="_blank" rel="noopener">{{ 'product.askWhatsapp' | t }}</a></p>
               }
             </div>
           </div>
@@ -84,32 +88,39 @@ import { ProductImageComponent } from '../shared/product-image.component';
       } @else {
         <p>{{ 'loading' | t }}</p>
       }
-    </div>
+    </div></div>
   `,
   styles: [`
-    .crumbs { font-size: .85rem; color: var(--muted); margin-bottom: 1rem; }
-    .crumbs a { color: inherit; }
-    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem; align-items: start; }
-    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; gap: 1.5rem; } }
-    .brand { text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; color: var(--muted); }
-    .brand a { color: inherit; }
-    .labels { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
-    .labels a { font-size: .8rem; padding: .25rem .7rem; border-radius: 99px; background: var(--soft); color: inherit; text-decoration: none; }
-    h1 { margin: .2rem 0 .4rem; }
-    .price { font-size: 1.4rem; margin: 1rem 0; display: flex; gap: .8rem; align-items: baseline; }
-    .price s { font-size: 1rem; color: var(--muted); }
+    .page { background: #f8f3fa; padding: 1.6rem 0 4rem; margin-bottom: -4rem; }
+    .crumbs { font-size: .88rem; color: var(--muted); margin-bottom: 1.2rem; }
+    .crumbs a { color: inherit; text-decoration: none; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.8rem; align-items: start; }
+    .layout > app-product-image { background: #fff; }
+    .sheet { background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, .1); padding: 2rem; }
+    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .sheet { padding: 1.3rem; } }
+    .brand { text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; }
+    .brand a { color: var(--muted); text-decoration: none; }
+    h1 { margin: .4rem 0 .8rem; font-size: 2rem; }
+    h2 { font-size: 1.1rem; margin: 1.6rem 0 .6rem; }
+    .price { font-size: 1.35rem; margin: 0 0 1rem; display: flex; gap: .7rem; align-items: baseline; }
+    .price strong { color: var(--accent); font-weight: 600; }
+    .price s { color: var(--muted); font-size: 1.1rem; }
     .desc { line-height: 1.7; }
     .buy { display: flex; gap: 1rem; align-items: end; margin: 1.5rem 0; flex-wrap: wrap; }
     .buy label { display: flex; flex-direction: column; font-size: .85rem; gap: .3rem; }
     .formats { display: flex; flex-wrap: wrap; gap: .6rem; }
-    .formats button { background: #fff; color: inherit; border: 1px solid var(--line); border-radius: 10px; padding: .6rem 1rem; text-align: start; }
+    .formats button { background: #fff; color: inherit; border: 1px solid var(--line); padding: .6rem 1rem; text-align: start; }
     .formats button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
     .formats button:disabled { opacity: .5; cursor: not-allowed; }
-    .formats small { display: block; color: var(--muted); }
-    .out { color: #a33; font-weight: 600; }
-    .notes { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.5rem; }
-    .notes dt { font-weight: 600; }
-    .notes dd { margin: 0; color: var(--muted); }
+    .formats small { display: block; color: var(--accent); }
+    .out { color: #8a1c1c; font-weight: 600; }
+    .notes { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; margin: 0; }
+    .notes dt { font-weight: 600; color: var(--ink); }
+    .notes dd, .specs dd { margin: 0; }
+    .specs { margin: 1.6rem 0; }
+    .specs div { display: flex; justify-content: space-between; gap: 1.5rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+    .specs dt { color: var(--ink); font-weight: 400; }
+    .specs dd { text-align: end; } .specs a { color: inherit; }
   `],
 })
 export class ProductComponent {

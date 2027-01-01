@@ -6,14 +6,18 @@ et un espace d'administration.
 ## Ce que fait la v1
 
 **Boutique (FR / AR, affichage de droite à gauche en arabe)**
-- Accueil, catalogue filtrable par labels (combinables, ex. Homme + Parfums de niche) avec recherche, fiche produit avec notes olfactives
+- Accueil, catalogue filtrable par label (un seul à la fois, combinable avec le sexe et « Décante », ex. Homme + Parfums de niche) avec recherche, fiche produit avec notes olfactives
+- « Maisons de parfums » dans le menu (`/maisons`) : les maisons qui ont des parfums visibles, puis une page par maison
+  (ex. `/maisons/dior`) avec les mêmes filtres que la boutique
+- « Generic » dans le menu (`/generic`) : le client choisit un pack (nombre de parfums, contenance, prix), puis ses parfums,
+  avec un filtre par marque ; il peut mélanger les marques et répéter un parfum
 - Panier conservé dans le navigateur, indication « plus que X DH pour l'échantillon offert »
 - Commande en paiement à la livraison : 15 DH à Fès, 35 DH ailleurs, échantillon offert dès 400 DH
 - Codes promo à la commande, bouton WhatsApp flottant et sur chaque fiche produit, FAQ
 - SEO : titre et description par page, un seul H1, textes alternatifs, données structurées
   (Product, FAQPage, Store)
 
-**Administration** (`/admin`)
+**Administration** (`/admin`), en français et en arabe (même bouton de langue que la boutique)
 - Connexion sécurisée : mot de passe haché en BCrypt, jeton de session aléatoire valable 8 h,
   blocage 15 min après 5 échecs
 - Commandes : liste, changement de statut, appel ou message WhatsApp au client en un clic
@@ -26,6 +30,11 @@ et un espace d'administration.
   Le sexe (Homme, Femme, Unisexe) est obligatoire et se choisit dans une liste déroulante
 - Décantes : case à cocher sur la fiche produit, capacités 5, 10 et 20 ml avec un prix chacune ;
   elles ne diminuent pas le stock, qui compte les flacons entiers
+- Packs Generic : nombre de parfums, contenance (la même pour tout le pack), prix ; un pack peut être masqué ou affiché depuis la liste
+- Parfums Generic : ajout d'un parfum avec seulement sa marque, son nom et son sexe (il n'apparaît ni dans les produits
+  ni en boutique), et cases à cocher pour choisir les parfums du catalogue disponibles dans les packs.
+  Les 656 parfums du catalogue papier 12/2026 (`parfums-generic.txt`) sont importés une seule fois, au démarrage.
+  Un parfum masqué dans la boutique reste proposé dans les packs s'il est coché ; les packs ne diminuent pas le stock
 - Promos : codes en % ou en DH, minimum d'achat, dates, nombre d'utilisations max.
   Pour une promo sur un seul produit, remplir « Ancien prix » dans sa fiche.
 
@@ -82,15 +91,15 @@ De même, l'ancienne catégorie et le genre des produits sont convertis en label
 ## Tests
 
 `cd backend && mvn test` : catalogue, commande avec promo et livraison à Fès,
-validation du téléphone, protection de l'admin et connexion.
+packs Generic, validation du téléphone, protection de l'admin et connexion.
 
 ## Structure
 
 ```
 backend/   Spring Boot 3.4, Java 21, JPA (H2 en local, PostgreSQL en prod), Spring Security
-  model/     Product, Label, Promo, CustomerOrder, OrderItem
+  model/     Product, Label, GenericPack, Promo, CustomerOrder, OrderItem
   service/   OrderService (calcul du total), PromoService
-  web/       ShopController (public), AdminController, AuthController, UploadController
+  web/       ShopController (public), AdminController, AdminGenericController, AuthController, UploadController
 frontend/  Angular 18 (composants standalone, signals)
   core/      API, panier, traductions FR/AR, connexion admin, SEO
   pages/     accueil, boutique, fiche produit, panier, commande, FAQ, admin/
@@ -99,4 +108,4 @@ frontend/  Angular 18 (composants standalone, signals)
 ## Prochaines étapes possibles
 
 Quiz « trouve ton parfum », avis clients, notification WhatsApp ou e-mail à chaque commande,
-pages par marque, sitemap.xml, rendu côté serveur (Angular SSR) pour un meilleur référencement.
+sitemap.xml, rendu côté serveur (Angular SSR) pour un meilleur référencement.

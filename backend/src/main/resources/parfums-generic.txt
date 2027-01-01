@@ -1,0 +1,658 @@
+# Parfums Generic du catalogue papier (édition 12/2026) : « sexe;marque;nom », plus un autre nom possible
+# quand le même parfum s'appelle autrement dans les produits. Importés une seule fois, voir GenericCatalogService.
+homme;Acqua di Parma;Oud & Spice
+homme;Amouage;Honour Man
+homme;Amouage;Interlude Man
+homme;Amouage;Réflexion Man
+homme;Ard Al Zaafaran;Ana Lmalik
+homme;Armaf;Club de Nuit Intense;Club de Nuit Intense Man
+homme;Giorgio Armani;Acqua di Giò
+homme;Giorgio Armani;Acqua di Giò Parfum
+homme;Giorgio Armani;Acqua di Giò Profondo
+homme;Giorgio Armani;Acqua di Giò Profumo
+homme;Giorgio Armani;Black Code
+homme;Giorgio Armani;Code Absolu
+homme;Giorgio Armani;Code Colonia
+homme;Giorgio Armani;Code Parfum
+homme;Giorgio Armani;Code Profumo
+homme;Giorgio Armani;Code Sport
+homme;Emporio Armani;Stronger with You
+homme;Emporio Armani;Stronger with You Absolutely
+homme;Emporio Armani;Stronger with You Freeze
+homme;Emporio Armani;Stronger with You Intensely
+homme;Emporio Armani;Stronger with You Oud
+homme;Emporio Armani;Stronger with You Parfum
+homme;Emporio Armani;Stronger with You Powerfully
+homme;Emporio Armani;Stronger with You Sandalwood
+homme;Emporio Armani;Stronger with You Tobacco
+homme;Azzaro;Azzaro Chrome
+homme;Azzaro;Azzaro Sport
+homme;Azzaro;Azzaro Wanted
+homme;Azzaro;The Most Wanted
+homme;Azzaro;The Most Wanted Parfum
+homme;Azzaro;Wanted by Night
+homme;Burberry;Mr Burberry
+homme;Bvlgari;Bvlgari Man
+homme;Bvlgari;Bvlgari Man in Black
+homme;Bvlgari;Bvlgari Man Wood Essence
+homme;Bvlgari;Gyan
+homme;Bvlgari;Onekh
+homme;Bvlgari;Tygar
+homme;Calvin Klein;CKIN2U for Him
+homme;Calvin Klein;Eternity
+homme;Carolina Herrera;212 Men
+homme;Carolina Herrera;212 Sexy
+homme;Carolina Herrera;212 VIP
+homme;Carolina Herrera;212 VIP Black
+homme;Carolina Herrera;Bad Boy
+homme;Carolina Herrera;Bad Boy Coral Electric
+homme;Carolina Herrera;CH Privé
+homme;Cartier;Déclaration
+homme;Cartier;L'Envol
+homme;Chanel;Allure Homme
+homme;Chanel;Allure Homme Édition Blanche
+homme;Chanel;Allure Homme Sport
+homme;Chanel;Allure Sport Eau Extrême
+homme;Chanel;Bleu de Chanel
+homme;Chanel;Bleu de Chanel EDP
+homme;Chanel;Bleu de Chanel L'Exclusif
+homme;Chanel;Bleu de Chanel Parfum
+homme;Chanel;Égoïste Platinium
+homme;Creed;Absolu Aventus
+homme;Creed;Creed Aventus
+homme;Creed;Green Irish Tweed
+homme;Creed;Silver Mountain Water
+homme;Davidoff;Champion
+homme;Davidoff;Cool Water
+homme;Diesel;Bad Diesel
+homme;Diesel;Fuel for Life
+homme;Diesel;Only the Brave
+homme;Diesel;Only the Brave Tattoo
+homme;Dior;Dior Homme
+homme;Dior;Dior Homme 2020
+homme;Dior;Dior Homme Cologne
+homme;Dior;Dior Homme Intense
+homme;Dior;Dior Homme Parfum
+homme;Dior;Dior Homme Sport
+homme;Dior;Fahrenheit
+homme;Dior;Sauvage
+homme;Dior;Sauvage EDP
+homme;Dior;Sauvage Elixir
+homme;Dior;Sauvage Parfum
+homme;Dolce & Gabbana;Dolce Gabbana Pour Homme
+homme;Dolce & Gabbana;K
+homme;Dolce & Gabbana;Light Blue
+homme;Dolce & Gabbana;Light Blue Eau Intense
+homme;Dolce & Gabbana;Light Blue Forever
+homme;Dolce & Gabbana;The One
+homme;Dolce & Gabbana;The One EDP Intense
+homme;Dolce & Gabbana;The One Luminous
+homme;Dolce & Gabbana;The One Mysterious Night
+homme;Dolce & Gabbana;The One Royal Night
+homme;Dunhill;Blue Desire
+homme;Givenchy;Gentlemen 2017
+homme;Givenchy;Gentlemen EDP
+homme;Givenchy;Gentlemen EDP Boisé
+homme;Givenchy;Gentlemen Réserve Privée
+homme;Givenchy;Gentlemen Société
+homme;Givenchy;Only Gentlemen
+homme;Givenchy;Pi
+homme;Givenchy;Play
+homme;Gucci;Gucci by Gucci
+homme;Gucci;Gucci Guilty Elixir de Parfum
+homme;Gucci;Gucci Guilty Parfum
+homme;Gucci;Gucci Guilty Pour Homme
+homme;Guerlain;Habit Rouge
+homme;Guerlain;L'Homme Idéal
+homme;Guerlain;L'Homme Idéal EDP
+homme;Guerlain;L'Instant de Guerlain
+homme;Hermès;Terre d'Hermès
+homme;Hugo Boss;Boss Bottled
+homme;Hugo Boss;Boss Bottled Absolu
+homme;Hugo Boss;Boss Bottled Elixir
+homme;Hugo Boss;Boss Bottled Intense
+homme;Hugo Boss;Boss Bottled Night
+homme;Hugo Boss;Boss Bottled Tonic
+homme;Hugo Boss;Boss Orange
+homme;Hugo Boss;Boss the Scent
+homme;Hugo Boss;Boss the Scent Magnetic
+homme;Hugo Boss;Hugo Boss
+homme;Hugo Boss;Hugo Dark Blue
+homme;Issey Miyake;L'Eau d'Issey
+homme;Jean Paul Gaultier;Le Beau
+homme;Jean Paul Gaultier;Le Beau Flower Édition
+homme;Jean Paul Gaultier;Le Beau Le Parfum
+homme;Jean Paul Gaultier;Le Beau Paradise Garden
+homme;Jean Paul Gaultier;Le Male
+homme;Jean Paul Gaultier;Le Male Elixir
+homme;Jean Paul Gaultier;Le Male Elixir Absolu
+homme;Jean Paul Gaultier;Le Male Le Parfum
+homme;Jean Paul Gaultier;Scandal
+homme;Jean Paul Gaultier;Scandal Absolu
+homme;Jean Paul Gaultier;Scandal Le Parfum
+homme;Jean Paul Gaultier;Ultra Male
+homme;Joop;Joop
+homme;Kenzo;Kenzo
+homme;Lacoste;Lacoste Blanc
+homme;Lacoste;Lacoste Blanc Eau Fraîche
+homme;Lacoste;Lacoste Noir
+homme;Lacoste;Lacoste Rouge
+homme;Lalique;Encre Noire
+homme;Louis Vuitton;Imagination
+homme;Louis Vuitton;L'Immensité
+homme;Louis Vuitton;Nouveau Monde
+homme;Louis Vuitton;Ombre Nomade
+homme;Memo Paris;African Leather
+homme;Montblanc;Explorer
+homme;Montblanc;Legend
+homme;Montblanc;Legend Intense
+homme;Montblanc;Legend Night
+homme;Montale;Black Aoud
+homme;Moschino;Toy Boy
+homme;Mugler;A'Men
+homme;Narciso Rodriguez;For Him
+homme;Narciso Rodriguez;For Him Bleu Noir
+homme;Nautica;Voyage
+homme;Nautica;Voyage Sport
+homme;Nikos;Sculpture
+homme;Oriflame;Giordani Gold Man
+homme;Oriflame;Possess
+homme;Oriflame;Signature
+homme;Paco Rabbane;Black XS
+homme;Paco Rabbane;Black XS L'Excès
+homme;Paco Rabbane;Invictus
+homme;Paco Rabbane;Invictus Victory
+homme;Paco Rabbane;One Million
+homme;Paco Rabbane;One Million Elixir
+homme;Paco Rabbane;One Million Lucky
+homme;Paco Rabbane;One Million Parfum
+homme;Paco Rabbane;One Million Privé
+homme;Paco Rabbane;One Million Royal
+homme;Paco Rabbane;Paco
+homme;Paco Rabbane;Paco Pour Homme
+homme;Paco Rabbane;Phantom
+homme;Paco Rabbane;Pure XS
+homme;Parfums de Marly;Althaïr
+homme;Parfums de Marly;Haltane
+homme;Parfums de Marly;Pegasus
+homme;Penhaligon's;The Tragedy of Lord George
+homme;Prada;Luna Rossa Extreme
+homme;Prada;Prada Homme
+homme;Prada;Prada Homme Intense
+homme;Prada;Water Splash
+homme;Ralph Lauren;Polo Black
+homme;Ralph Lauren;Polo Red
+homme;Rasasi;Al Wisam
+homme;Roberto Cavalli;Just Cavalli
+homme;Roja Parfums;Elysium Pour Homme
+homme;Roja Parfums;Enigma
+homme;Tom Ford;Beau de Jour
+homme;Tom Ford;Ébène Fumé
+homme;Tom Ford;Grey Vetiver
+homme;Tom Ford;Noir Extreme
+homme;Tom Ford;Noir Pour Homme
+homme;Tommy Hilfiger;Tommy
+homme;Valentino;Uomo
+homme;Valentino;Uomo Born in Roma
+homme;Valentino;Uomo Intense
+homme;Versace;Dylan Bleu
+homme;Versace;Eros
+homme;Versace;Eros EDP
+homme;Versace;Eros Flame
+homme;Versace;Versace Eau Fraîche
+homme;Viktor & Rolf;Spacebomb
+homme;Viktor & Rolf;Spacebomb Extreme
+homme;Yves Saint Laurent;Kouros
+homme;Yves Saint Laurent;Kouros Silver
+homme;Yves Saint Laurent;L'Homme
+homme;Yves Saint Laurent;La Nuit de L'Homme
+homme;Yves Saint Laurent;La Nuit de L'Homme Eau Électrique
+homme;Yves Saint Laurent;M7
+homme;Yves Saint Laurent;Myself
+homme;Yves Saint Laurent;Myself Absolu
+homme;Yves Saint Laurent;Opium
+homme;Yves Saint Laurent;Y
+homme;Yves Saint Laurent;Y EDP
+homme;Yves Saint Laurent;Y EDP Intense
+homme;Yves Saint Laurent;Y Elixir
+homme;Yves Saint Laurent;Y Le Parfum
+homme;Zadig & Voltaire;This Is Him
+homme;Zara;Zara Homme
+homme;Zara;Zara Man Blue Spirit
+homme;Zara;Zara Man Silver
+homme;Zara;Zara Night
+homme;Zara;Zara Night Homme 3
+femme;Amouage;Sunshine Woman
+femme;Arabians & Oud;Musc Tahara Jasmine
+femme;Arabians & Oud;Musc Tahara Pêche
+femme;Arabians & Oud;Musc Tahara Roman
+femme;Arabians & Oud;Musc Tahara Vanille
+femme;Arabians & Oud;Musk Tahara
+femme;Ariana Grande;Sweet Like Candy
+femme;Giorgio Armani;Acqua di Gioia
+femme;Emporio Armani;Because It's You
+femme;Emporio Armani;In Love with You
+femme;Giorgio Armani;My Way
+femme;Emporio Armani;Power of You
+femme;Giorgio Armani;Si Armani
+femme;Giorgio Armani;Si Fiori
+femme;Giorgio Armani;Si Intense
+femme;Giorgio Armani;Si Passione Intense
+femme;Giorgio Armani;Si Passionné
+femme;Asdaaf;Ameerat al Arab
+femme;Avon;Far Away
+femme;Avon;Incadessence
+femme;Avon;Little Black Dress
+femme;Avon;Rare Pearls
+femme;Avon;Today
+femme;Avon;Tomorrow
+femme;Azzaro;Wanted Girl
+femme;Burberry;Body Burberry
+femme;Burberry;Burberry Goddess
+femme;Burberry;Burberry Her
+femme;Burberry;Burberry Her Blossom
+femme;Burberry;Burberry Her Elixir
+femme;Burberry;My Burberry
+femme;Burberry;My Burberry Black
+femme;Kilian;Love Don't Be Shy
+femme;Byredo;Blanche
+femme;Cacharel;Amor Amor
+femme;Cacharel;Anaïs Anaïs
+femme;Cacharel;Yes I Am
+femme;Calvin Klein;Euphoria
+femme;Carolina Herrera;212 Sexy
+femme;Carolina Herrera;212 VIP
+femme;Carolina Herrera;212 VIP Rosé
+femme;Carolina Herrera;Good Girl;Good Girl Eau de Parfum
+femme;Carolina Herrera;Good Girl Blush
+femme;Carolina Herrera;Good Girl Blush Elixir
+femme;Carolina Herrera;Good Girl Dot Drama
+femme;Carolina Herrera;Good Girl Supreme
+femme;Carolina Herrera;La Bomba
+femme;Carolina Herrera;Very Good Girl
+femme;Cartier;La Panthère
+femme;Cerruti;1881
+femme;Chanel;Allure
+femme;Chanel;Allure Sensuelle
+femme;Chanel;Chance
+femme;Chanel;Chance Eau Fraîche
+femme;Chanel;Chance Eau Splendide
+femme;Chanel;Chance Eau Tendre
+femme;Chanel;Chance Eau Vive
+femme;Chanel;Coco Chanel
+femme;Chanel;Coco Mademoiselle;Coco Mademoiselle Eau de Parfum
+femme;Chanel;Coco Noir
+femme;Chanel;Gabriel
+femme;Chanel;N°5
+femme;Chloé;Chloé EDP
+femme;Chloé;Chloé EDT
+femme;Chloé;Chloé L'Eau
+femme;Chloé;Chloé Nomade
+femme;Creed;Aventus for Her
+femme;Diesel;Loverdose
+femme;Dior;Addict
+femme;Dior;Hypnotic Poison
+femme;Dior;J'adore
+femme;Dior;Joy
+femme;Dior;Miss Dior Blooming Bouquet
+femme;Dior;Miss Dior Chèrie
+femme;Dior;Miss Dior Eau de Parfum
+femme;Dior;Miss Dior Le Parfum
+femme;Dior;Miss Dior Rose N'Roses
+femme;Dior;Poison Girl
+femme;Dior;Pure Poison
+femme;Dolce & Gabbana;Devotion
+femme;Dolce & Gabbana;Dolcé
+femme;Dolce & Gabbana;Dolce Gabbana Pour Femme
+femme;Dolce & Gabbana;Dolce Lily
+femme;Dolce & Gabbana;L'Impératrice
+femme;Dolce & Gabbana;Light Blue
+femme;Dolce & Gabbana;Light Blue Eau Intense
+femme;Dolce & Gabbana;Light Blue Forever
+femme;Dolce & Gabbana;Q
+femme;Dolce & Gabbana;The One
+femme;Dolce & Gabbana;The Only One
+femme;Elie Saab;Girl of Now
+femme;Elie Saab;Le Parfum
+femme;Elie Saab;Le Parfum Royal
+femme;Escada;Candy Love
+femme;Escada;Desire Me
+femme;Escada;Escada Collection
+femme;Escada;Incredible Me
+femme;Escada;Magnétism
+femme;Escada;Miami Blossom
+femme;Escada;Moon Sparkle
+femme;Escada;Rock in Rio
+femme;Escada;Sorbetto Rosso
+femme;Escada;Taj Sunset
+femme;Gissah;Calabria
+femme;Gissah;Legend of the Sky Sora
+femme;Gissah;One & Only
+femme;Givenchy;Amarige
+femme;Givenchy;Irrésistible
+femme;Givenchy;L'Interdit
+femme;Givenchy;L'Interdit EDP Rouge
+femme;Givenchy;L'Interdit EDP Rouge Ultime
+femme;Givenchy;Very Irrésistible
+femme;Gucci;Flora Gorgeous Gardenia
+femme;Gucci;Flora Gorgeous Jasmine
+femme;Gucci;Gucci Bamboo
+femme;Gucci;Gucci Bloom
+femme;Gucci;Gucci Flora
+femme;Gucci;Gucci Guilty Pour Femme
+femme;Gucci;Gucci Rush
+femme;Guerlain;Aqua Allegoria Bergamote Calabria
+femme;Guerlain;Aqua Allegoria Flora Salvaggia
+femme;Guerlain;Aqua Allegoria Ginger Piccante
+femme;Guerlain;Aqua Allegoria Granada Salvia
+femme;Guerlain;Aqua Allegoria Mandarine Basilic
+femme;Guerlain;Aqua Allegoria Orange Soleia
+femme;Guerlain;Aqua Allegoria Pampelune
+femme;Guerlain;Aqua Allegoria Passiflora
+femme;Guerlain;Aqua Allegoria Pera Granita
+femme;Guerlain;Insolence
+femme;Guerlain;L'Instant de Guerlain
+femme;Guerlain;La Petite Robe Noire
+femme;Guerlain;La Petite Robe Noire Eau Fraîche
+femme;Guerlain;Mon Guerlain
+femme;Guerlain;Samsara
+femme;Guerlain;Shalimar
+femme;Hermès;Twilly d'Hermès
+femme;Hugo Boss;Boss the Scent
+femme;Hugo Boss;Hugo Women
+femme;Jean Paul Gaultier;Gaultier Divine
+femme;Jean Paul Gaultier;Jean Paul Classique
+femme;Jean Paul Gaultier;La Belle
+femme;Jean Paul Gaultier;La Belle Fleur Terrible
+femme;Jean Paul Gaultier;La Belle Le Parfum
+femme;Jean Paul Gaultier;La Belle Paradise Garden
+femme;Jean Paul Gaultier;Scandal
+femme;Jean Paul Gaultier;Scandal by Night
+femme;Jean Paul Gaultier;Scandal Gold
+femme;Jean Paul Gaultier;Scandal Intense
+femme;Jean Paul Gaultier;Scandal Le Parfum
+femme;Jean Paul Gaultier;So Scandal
+femme;Jimmy Choo;I Want Choo
+femme;Jimmy Choo;Jimmy Choo Exotic
+femme;Juicy Couture;Viva La Juicy
+femme;Kayali;Capri in a Bottle Lemon Sugar 14
+femme;Kayali;Déjà Vu White Flower 57
+femme;Kayali;Eden Juicy Apple 01
+femme;Kayali;Eden Sparkling Lychee 39
+femme;Kayali;Maldives in a Bottle Ylang Coco 20
+femme;Kayali;Maui in a Bottle Sweet Banana 37
+femme;Kayali;Utopia Vanilla Coco 21
+femme;Kayali;Vanilla 28
+femme;Kayali;Yum Boujee Marshmallow 81
+femme;Kayali;Yum Pistachio Gelato 33
+femme;Lacoste;Eau de Lacoste
+femme;Lacoste;Pour Elle Magnetic
+femme;Lacoste;Rose for Her
+femme;Lacoste;Touch of Pink
+femme;Lancôme;Hypnose
+femme;Lancôme;Idole
+femme;Lancôme;La Nuit Trésor
+femme;Lancôme;La Vie Est Belle
+femme;Lancôme;La Vie Est Belle Intense
+femme;Lancôme;La Vie Est Belle L'Elixir
+femme;Lancôme;Miracle
+femme;Lancôme;Poème
+femme;Lancôme;Trésor
+femme;Lancôme;Trésor Midnight Rose
+femme;Lattafa;Yara
+femme;Lolita Lempicka;Lolita Lempicka
+femme;Lolita Lempicka;Sweet
+femme;Louis Vuitton;Heure d'Absence
+femme;Maison Francis Kurkdjian;Féminin Pluriel
+femme;Mancera;Coco Vanille
+femme;Mancera;Roses Vanille
+femme;Marc Jacobs;Daisy Love
+femme;Marc Jacobs;Decadence
+femme;Montblanc;Signature
+femme;Montale;Rose Montale
+femme;Moschino;Toy 2
+femme;Mugler;Alien
+femme;Mugler;Alien Goddess
+femme;Mugler;Angel
+femme;Narciso Rodriguez;All of Me
+femme;Narciso Rodriguez;Fleur Musc
+femme;Narciso Rodriguez;For Her
+femme;Narciso Rodriguez;For Her EDP
+femme;Narciso Rodriguez;Musc Noir
+femme;Narciso Rodriguez;Musc Noir Rosé
+femme;Narciso Rodriguez;Musc Nude
+femme;Narciso Rodriguez;Narciso Poudrée
+femme;Narciso Rodriguez;Pure Musc
+femme;Nina Ricci;L'Extase
+femme;Nina Ricci;Nina Ricci
+femme;Oriflame;Amber Elixir
+femme;Oriflame;Éclat Femme
+femme;Oriflame;Éclat Week-End
+femme;Oriflame;Enigma
+femme;Oriflame;Giordani Gold
+femme;Oriflame;Giordani Gold Essenza
+femme;Oriflame;Love Potion
+femme;Oriflame;Possess
+femme;Paco Rabbane;Black XS for Her
+femme;Paco Rabbane;Black XS L'Excès for Her
+femme;Paco Rabbane;Fame
+femme;Paco Rabbane;Lady Million
+femme;Paco Rabbane;Lady Million Privée
+femme;Paco Rabbane;Olympea
+femme;Paco Rabbane;Pure XS
+femme;Paco Rabbane;Ultraviolet
+femme;Parfums de Marly;Cassili
+femme;Parfums de Marly;Delina
+femme;Parfums de Marly;Delina Exclusive
+femme;Parfums de Marly;Meliora
+femme;Parfums de Marly;Oriana
+femme;Parfums de Marly;Valaya
+femme;Prada;Candy
+femme;Prada;Prada Paradoxe
+femme;Roberto Cavalli;Paradiso
+femme;Roberto Cavalli;Roberto Cavalli
+femme;Sol de Janeiro;Cheirosa 68
+femme;Swiss Arabian;Layali Rouge
+femme;Tom Ford;Noir Pour Femme
+femme;Tom Ford;Velvet Orchid
+femme;Valentino;Donna
+femme;Valentino;Donna Born in Roma
+femme;Valentino;Donna Born in Roma Intense
+femme;Valentino;Valentina
+femme;Valentino;Voce Viva
+femme;Versace;Bright Crystal
+femme;Versace;Crystal Noir
+femme;Versace;Dylan Bleu
+femme;Versace;Dylan Purple
+femme;Versace;Dylan Turquoise
+femme;Versace;Eros Pour Femme
+femme;Versace;Yellow Diamond
+femme;Victoria's Secret;Bali Coconut Palm
+femme;Victoria's Secret;Bare Vanilla
+femme;Victoria's Secret;Bombshell Passion
+femme;Victoria's Secret;Coconut Passion
+femme;Victoria's Secret;Scandalous
+femme;Victoria's Secret;Very Sexy Now
+femme;Viktor & Rolf;Bonbon
+femme;Viktor & Rolf;Flower Bomb
+femme;Yves Rocher;Evidence
+femme;Yves Rocher;Quelques Notes d'Amour
+femme;Yves Rocher;So Elixir
+femme;Yves Rocher;So Elixir Purple
+femme;Yves Saint Laurent;Black Opium;Black Opium Eau de Parfum
+femme;Yves Saint Laurent;Black Opium Intense
+femme;Yves Saint Laurent;Black Opium Neon
+femme;Yves Saint Laurent;Black Opium Nuit Blanche
+femme;Yves Saint Laurent;Black Opium Over Red
+femme;Yves Saint Laurent;Cinema
+femme;Yves Saint Laurent;Elle
+femme;Yves Saint Laurent;Libre;Libre Eau de Parfum
+femme;Yves Saint Laurent;Libre Berry Crush
+femme;Yves Saint Laurent;Libre Intense
+femme;Yves Saint Laurent;Libre L'Absolu Platine
+femme;Yves Saint Laurent;Manifesto
+femme;Yves Saint Laurent;Mon Paris
+femme;Zadig & Voltaire;This Is Her
+femme;Zara;Zara Femme
+femme;Zara;Zara Gold
+femme;Zara;Zara Orchid
+unisexe;Acqua di Parma;Blu Mediterraneo
+unisexe;Amouage;Decision
+unisexe;Amouage;Guidance
+unisexe;Amouage;Interlude Black Iris
+unisexe;Amouage;Opus XV
+unisexe;Amouage;Purpose 50
+unisexe;Arabians & Oud;Fleur d'Orange
+unisexe;Arabians & Oud;Ghobar Dahab
+unisexe;Arabians & Oud;Huile de Rose
+unisexe;Arabians & Oud;Mudhila
+unisexe;Arabians & Oud;Mudhila Bokhour
+unisexe;Arabians & Oud;Musk
+unisexe;Arabians & Oud;Musk Blanc
+unisexe;Arabians & Oud;Oud al Haramain
+unisexe;Arabiyat Prestige;Blueberry Musc
+unisexe;Giorgio Armani;Cuir Majesté
+unisexe;Giorgio Armani;Oud Royal
+unisexe;Giorgio Armani;Rose d'Arabie
+unisexe;Giorgio Armani;Rouge Malachite
+unisexe;Emporio Armani;Stronger with You Amber
+unisexe;Giorgio Armani;Vert Malachite
+unisexe;Kilian;Angel's Share
+unisexe;Byredo;Bal d'Afrique
+unisexe;Byredo;Black Saffron
+unisexe;Byredo;Vanille Antique
+unisexe;Calvin Klein;CK One
+unisexe;Chopard;Musk Malaki
+unisexe;Chopard;Oud Malaki
+unisexe;Creed;Virgin Island Water
+unisexe;Dior;Bois d'Argent
+unisexe;Dior;Gris Dior
+unisexe;Dior;Oud Ispahan
+unisexe;Dior;Oud Rosewood
+unisexe;Essential Parfums;Bois Imperial
+unisexe;Ex Nihilo;Blue Talisman
+unisexe;Frédéric Malle;Musc Ravageur
+unisexe;Frédéric Malle;Promise (الوعد)
+unisexe;Frédéric Malle;The Moon (القمر)
+unisexe;Giardini di Toscana;Bianco Latte
+unisexe;Gissah;Ellora
+unisexe;Gissah;First Story
+unisexe;Gissah;Hudson Valley
+unisexe;Gissah;Impérial Valley
+unisexe;Gissah;La Luna
+unisexe;Gucci;Cuir Béluga
+unisexe;Gucci;Cuir Intense
+unisexe;Gucci;Gucci Oud Intense
+unisexe;Gucci;Ristretto Intense Cafe
+unisexe;Gucci;Spiritueuse Double Vanille
+unisexe;Guerlain;Bois Mystérieux
+unisexe;Guerlain;Oud Essential
+unisexe;Guerlain;Santal Royale
+unisexe;Hermès;Un Jardin sur Le Nil
+unisexe;Initio Parfums Privés;Oud for Greatness
+unisexe;Initio Parfums Privés;Oud of Happiness
+unisexe;Initio Parfums Privés;Side Effect
+unisexe;Jo Malone London;Myrrh & Tonka
+unisexe;Kajal;Almaz
+unisexe;Lancôme;Oud Bouquet
+unisexe;Lattafa;Ana Abyadh
+unisexe;Lattafa;Bade'e al Oud
+unisexe;Lattafa;Khamra;Khamrah
+unisexe;Lattafa;Khamra Qahwa;Khamrah Qahwa
+unisexe;Lattafa;Nebras
+unisexe;Lattafa;Oud Mood
+unisexe;Lattafa;Raghba
+unisexe;Lattafa;Sheikh al Shuyukh Luxe
+unisexe;Le Labo;Another 13
+unisexe;Le Labo;Santal 33
+unisexe;Les Liquides Imaginaires;Blanche Bête
+unisexe;Lorenzo Pazzaglia;Summer Hammer
+unisexe;Lorenzo Pazzaglia;Sun Gria
+unisexe;Louis Vuitton;Afternoon Swim
+unisexe;Louis Vuitton;California Dream
+unisexe;Louis Vuitton;City of Stars
+unisexe;Louis Vuitton;Les Sables Roses
+unisexe;Louis Vuitton;LV Lovers
+unisexe;Louis Vuitton;On the Beach
+unisexe;Louis Vuitton;Pacific Chill
+unisexe;Louis Vuitton;Pur Oud
+unisexe;Louis Vuitton;Stellar Times
+unisexe;Louis Vuitton;Sun Song
+unisexe;Louis Vuitton;Symphony
+unisexe;Maison Crivelli;Cuir Infrarouge
+unisexe;Maison Crivelli;Hibiscus Mahajad
+unisexe;Maison Crivelli;Oud Cadenza
+unisexe;Maison Crivelli;Oud Maracuja
+unisexe;Maison Francis Kurkdjian;724
+unisexe;Maison Francis Kurkdjian;Baccarat Rouge 540
+unisexe;Maison Francis Kurkdjian;Baccarat Rouge Extrait
+unisexe;Maison Francis Kurkdjian;Grand Soir
+unisexe;Maison Francis Kurkdjian;Oud Satin Mood
+unisexe;Mancera;French Riviera
+unisexe;Mancera;Red Tobacco
+unisexe;Mancera;Roses & Chocolate
+unisexe;Matière Première;Vanilla Powder
+unisexe;Montale;Arabians Tonka
+unisexe;Montale;Black Aoud Intense
+unisexe;Montale;Oud Montale
+unisexe;Montale;So Amber
+unisexe;Montale;Spicy Aoud
+unisexe;Narciso Rodriguez;Narciso Ambrée
+unisexe;Nasomatto;Black Afgano
+unisexe;Nishane;Ani
+unisexe;Nishane;Hacivat
+unisexe;Nishane;Nanshe
+unisexe;Nishane;Nefs
+unisexe;OmanLuxury;Caden
+unisexe;OmanLuxury;Overdose
+unisexe;Orto Parisi;Megamare
+unisexe;Orto Parisi;Terroni
+unisexe;Parfums de Marly;Greenley
+unisexe;Parfums de Marly;Kalan
+unisexe;Parfums de Marly;Layton
+unisexe;Parfums de Marly;Layton Exclusive
+unisexe;Parfums de Marly;Percival
+unisexe;Parfums de Marly;Sedley
+unisexe;Penhaligon's;Halfeti
+unisexe;Ralph Lauren;Supreme Oud
+unisexe;Maison Margiela;Replica By the Fireplace
+unisexe;Maison Margiela;Replica Jazz Club
+unisexe;Rosendo Mateu;N'5
+unisexe;Sospiro;Vibrato
+unisexe;Stéphane Humbert Lucas 777;God of Fire
+unisexe;Stéphane Humbert Lucas 777;Soleil de Jeddah
+unisexe;Swiss Arabian;Kalimat
+unisexe;Swiss Arabian;Shaghaf Oud
+unisexe;Thomas Kosmala;Après L'Amour
+unisexe;Tiziana Terenzi;Kirke
+unisexe;Tom Ford;Bitter Peach
+unisexe;Tom Ford;Black Orchid
+unisexe;Tom Ford;Cherry Smoke
+unisexe;Tom Ford;Fucking Fabulous
+unisexe;Tom Ford;Lost Cherry
+unisexe;Tom Ford;Myrrhe Mystère
+unisexe;Tom Ford;Neroli Portofino
+unisexe;Tom Ford;Noir de Noir
+unisexe;Tom Ford;Ombre Leather
+unisexe;Tom Ford;Oud Wood
+unisexe;Tom Ford;Rose Prick
+unisexe;Tom Ford;Soleil Blanc
+unisexe;Tom Ford;Tobacco Oud
+unisexe;Tom Ford;Tobacco Vanille
+unisexe;Tom Ford;Tuscan Leather
+unisexe;Tom Ford;Vanilla Sex
+unisexe;Tom Ford;Vanille Fatale
+unisexe;Unique'e Luxury;Crush on Me
+unisexe;Xerjoff;40 Knots
+unisexe;Xerjoff;Alexandria II
+unisexe;Xerjoff;Erba Gold
+unisexe;Xerjoff;Erba Pura
+unisexe;Xerjoff;Richwood
+unisexe;Xerjoff;Soprano
+unisexe;Xerjoff;Starlight
+unisexe;Xerjoff;Torino 21
+unisexe;Xerjoff;Torino 23
+unisexe;Xerjoff;XJ 1861 Naxos;Naxos
+unisexe;Yves Saint Laurent;Babycat
+unisexe;Yves Saint Laurent;Tuxedo
+unisexe;Zadig & Voltaire;This Is Us

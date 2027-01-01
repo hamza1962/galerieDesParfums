@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ShopApiTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired ma.ambremusc.service.GenericCatalogService genericCatalog;
 
     @Test
     void catalogueEtLabelsSontPublics() throws Exception {
@@ -123,6 +124,33 @@ class ShopApiTest {
     }
 
     @Test
+    void supprimerUnLabelLeDetacheDesProduits() throws Exception {
+        String token = login();
+        String res = mvc.perform(post("/api/admin/labels").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"slug\":\"ephemere\",\"nameFr\":\"Éphémère\",\"nameAr\":\"x\",\"sortOrder\":20}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long label = json.readTree(res).get("id").asLong();
+        String body = "{\"slug\":\"test-detache\",\"nameFr\":\"Test\",\"nameAr\":\"Test\",\"price\":100,\"stock\":1,\"active\":true,"
+                + "\"labels\":[{\"id\":" + labelId("homme") + "},{\"id\":" + label + "}]}";
+        long id = json.readTree(postProduct(token, body, 201)).get("id").asLong();
+
+        // Sans accord explicite : refus, rien ne change.
+        mvc.perform(delete("/api/admin/labels/" + label).header("Authorization", "Bearer " + token)).andExpect(status().isConflict());
+        mvc.perform(get("/api/products/test-detache")).andExpect(jsonPath("$.labels.length()").value(2));
+        // Même forcée, la suppression d'un label de sexe est refusée.
+        mvc.perform(delete("/api/admin/labels/" + labelId("homme") + "?detach=true").header("Authorization", "Bearer " + token))
+           .andExpect(status().isConflict());
+
+        mvc.perform(delete("/api/admin/labels/" + label + "?detach=true").header("Authorization", "Bearer " + token))
+           .andExpect(status().isNoContent());
+        mvc.perform(get("/api/products/test-detache")).andExpect(status().isOk())
+           .andExpect(jsonPath("$.labels.length()").value(1)).andExpect(jsonPath("$.labels[0].slug").value("homme"));
+        mvc.perform(get("/api/labels")).andExpect(jsonPath("$[?(@.slug == 'ephemere')]").isEmpty());
+        mvc.perform(delete("/api/admin/products/" + id).header("Authorization", "Bearer " + token)).andExpect(status().isNoContent());
+    }
+
+    @Test
     void decanteAvecPrixParCapacite() throws Exception {
         String token = login();
         String base = "{\"slug\":\"test-decante\",\"nameFr\":\"Test décante\",\"nameAr\":\"Test\",\"price\":500,\"stock\":1,"
@@ -165,6 +193,182 @@ class ShopApiTest {
            .andExpect(jsonPath("$.labels.length()").value(1));
         mvc.perform(delete("/api/admin/products/" + id).header("Authorization", "Bearer " + token))
            .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void packGenericComposeParLeClient() throws Exception {
+        String token = login();
+        mvc.perform(get("/api/admin/generic/packs")).andExpect(status().isUnauthorized());
+
+        // L'admin crée un pack : nombre de parfums, contenance et prix.
+        savePack(token, "{\"perfumeCount\":0,\"volumeMl\":30,\"price\":150}", 400);
+        savePack(token, "{\"perfumeCount\":3,\"volumeMl\":30}", 400);
+        String pack = "{\"perfumeCount\":3,\"volumeMl\":30,\"price\":150,\"active\":true}";
+        long packId = json.readTree(savePack(token, pack, 201)).get("id").asLong();
+        savePack(token, pack, 409);
+        mvc.perform(get("/api/generic/packs")).andExpect(status().isOk())
+           .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].volumeMl").value(30));
+
+        // Il choisit les parfums disponibles en generic.
+        long a = productId("musc-blanc-soie"), b = productId("ambre-voyage"), hors = productId("oud-majlis");
+        setGeneric(token, true, a, b);
+        mvc.perform(get("/api/generic/perfumes"))
+           .andExpect(jsonPath("$[*].slug", org.hamcrest.Matchers.contains("ambre-voyage", "musc-blanc-soie")));
+
+        // Deux packs différents et un flacon dans la même commande ; un parfum peut être répété.
+        int stockA = stock("musc-blanc-soie"), stockHors = stock("oud-majlis");
+        String two = packLine(packId, 2, a, a, b) + "," + packLine(packId, 1, b, a, b) + ",{\"productId\":" + hors + ",\"quantity\":1}";
+        String ref = json.readTree(postOrder(two, 201)).get("reference").asText();
+        JsonNode order = findOrder(token, ref);
+        org.junit.jupiter.api.Assertions.assertEquals(970, order.get("subtotal").asInt()); // 3 × 150 + 520
+        // Le changement de statut relit la commande : lignes et parfums ne sont ni perdus ni doublés.
+        mvc.perform(patch("/api/admin/orders/" + order.get("id").asLong() + "/status").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"CONFIRMEE\"}")).andExpect(status().isOk())
+           .andExpect(jsonPath("$.items.length()").value(3))
+           .andExpect(jsonPath("$.items[0].productName").value("Pack Generic 3 × 30 ml"))
+           .andExpect(jsonPath("$.items[0].packVolumeMl").value(30))
+           .andExpect(jsonPath("$.items[0].packPerfumes.length()").value(2))
+           .andExpect(jsonPath("$.items[0].packPerfumes[0].name").value("Musc Blanc Soie"))
+           .andExpect(jsonPath("$.items[0].packPerfumes[0].maison").value("Maison Nour"))
+           .andExpect(jsonPath("$.items[0].packPerfumes[0].sexe").value("Femme"))
+           .andExpect(jsonPath("$.items[0].packPerfumes[0].quantity").value(2));
+        // Un pack ne touche pas au stock des flacons, ni à la commande ni à l'annulation.
+        assertStock("musc-blanc-soie", stockA);
+        assertStock("oud-majlis", stockHors - 1);
+        setStatus(token, order.get("id").asLong(), "ANNULEE", 200);
+        assertStock("musc-blanc-soie", stockA);
+        assertStock("oud-majlis", stockHors);
+
+        // Refus : mauvais nombre, parfum hors generic, ni produit ni pack, les deux à la fois.
+        postOrder(packLine(packId, 1, a, b), 409);
+        postOrder(packLine(packId, 1, a, b, a, b), 409);
+        postOrder(packLine(packId, 1, a, b, hors), 409);
+        postOrder("{\"quantity\":1}", 400);
+        postOrder("{\"productId\":" + a + ",\"packId\":" + packId + ",\"perfumeIds\":[" + a + "],\"quantity\":1}", 400);
+
+        // Enregistrer la fiche d'un parfum ne le retire pas des packs.
+        String sheet = mvc.perform(get("/api/products/ambre-voyage")).andReturn().getResponse()
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8).replace("\"generic\":true", "\"generic\":false");
+        mvc.perform(put("/api/admin/products/" + b).header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content(sheet)).andExpect(status().isOk())
+           .andExpect(jsonPath("$.generic").value(true));
+
+        // Pack masqué : plus proposé ni commandable.
+        mvc.perform(put("/api/admin/generic/packs/" + packId).header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content(pack.replace("true", "false"))).andExpect(status().isOk());
+        mvc.perform(get("/api/generic/packs")).andExpect(jsonPath("$.length()").value(0));
+        postOrder(packLine(packId, 1, a, a, b), 409);
+
+        setGeneric(token, false, a, b);
+        mvc.perform(get("/api/generic/perfumes")).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(delete("/api/admin/generic/packs/" + packId).header("Authorization", "Bearer " + token))
+           .andExpect(status().isNoContent());
+        // La commande passée garde sa composition après la suppression du pack.
+        org.junit.jupiter.api.Assertions.assertEquals(2, findOrder(token, ref).get("items").get(0).get("packPerfumes").size());
+    }
+
+    @Test
+    void parfumGenericHorsCatalogue() throws Exception {
+        String token = login();
+        long femme = labelId("femme");
+        String body = "{\"maison\":\"%s\",\"name\":\"%s\",\"sexeId\":%d}";
+        perfume(token, post("/api/admin/generic/perfumes"), body.formatted("", "Libre", femme), 400);
+        perfume(token, post("/api/admin/generic/perfumes"), body.formatted("Marque Inédite", "Libre", labelId("orientaux")), 400);
+        JsonNode p = json.readTree(perfume(token, post("/api/admin/generic/perfumes"), body.formatted("Marque Inédite", "Libre", femme), 201));
+        long id = p.get("id").asLong();
+        perfume(token, post("/api/admin/generic/perfumes"), body.formatted("marque inédite", "LIBRE", femme), 409);
+
+        // Disponible dans les packs, mais ni en boutique ni dans les produits de l'admin.
+        mvc.perform(get("/api/generic/perfumes")).andExpect(jsonPath("$.length()").value(1))
+           .andExpect(jsonPath("$[0].maison.name").value("Marque Inédite")).andExpect(jsonPath("$[0].labels[0].slug").value("femme"));
+        mvc.perform(get("/api/products?q=Libre")).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/api/products/" + p.get("slug").asText())).andExpect(status().isNotFound());
+        mvc.perform(get("/api/admin/products").header("Authorization", "Bearer " + token))
+           .andExpect(jsonPath("$[?(@.id == " + id + ")]").isEmpty());
+        postOrder("{\"productId\":" + id + ",\"quantity\":1}", 400); // pas vendu seul
+        long pack = json.readTree(savePack(token, "{\"perfumeCount\":2,\"volumeMl\":15,\"price\":80,\"active\":true}", 201)).get("id").asLong();
+        String ref = json.readTree(postOrder(packLine(pack, 1, id, id), 201)).get("reference").asText();
+
+        perfume(token, put("/api/admin/generic/perfumes/" + id), body.formatted("Marque Inédite", "Libre Intense", labelId("unisexe")), 200);
+        mvc.perform(get("/api/generic/perfumes")).andExpect(jsonPath("$[0].nameFr").value("Libre Intense"))
+           .andExpect(jsonPath("$[0].labels.length()").value(1)).andExpect(jsonPath("$[0].labels[0].slug").value("unisexe"));
+        // Un produit du catalogue ne se modifie ni ne se supprime d'ici.
+        perfume(token, delete("/api/admin/generic/perfumes/" + productId("oud-majlis")), "", 404);
+        perfume(token, delete("/api/admin/generic/perfumes/" + id), "", 204);
+        mvc.perform(get("/api/generic/perfumes")).andExpect(jsonPath("$.length()").value(0));
+        org.junit.jupiter.api.Assertions.assertEquals("Libre",
+                findOrder(token, ref).get("items").get(0).get("packPerfumes").get(0).get("name").asText());
+        perfume(token, delete("/api/admin/generic/packs/" + pack), "", 204);
+    }
+
+    @Test
+    void importDesParfumsGenericSansDoublon() throws Exception {
+        String token = login();
+        String list = """
+            # commentaire
+            homme;Maison Import;212 VIP
+            femme;Maison Import;212 VIP
+            femme;Maison Import;Été Doré EDP
+            unisexe;Maison Nour;OUD MAJLIS
+            unisexe;Maison Nour;Ambre;Ambre Impérial
+            """;
+        // Oud Majlis et Ambre Impérial sont déjà au catalogue : rendus disponibles, pas recréés.
+        org.junit.jupiter.api.Assertions.assertEquals("ImportResult[created=3, matched=2]", genericCatalog.importLines(list).toString());
+        org.junit.jupiter.api.Assertions.assertEquals("ImportResult[created=0, matched=5]",
+                genericCatalog.importLines(list.replace("Été Doré EDP", "ete dore Eau de Parfum")).toString());
+        String res = mvc.perform(get("/api/generic/perfumes")).andExpect(jsonPath("$.length()").value(5))
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+
+        // La fiche accepte aussi un même nom pour un autre sexe, mais pas pour le même.
+        String vip = "{\"maison\":\"Maison Import\",\"name\":\"212 vip\",\"sexeId\":%d}";
+        perfume(token, post("/api/admin/generic/perfumes"), vip.formatted(labelId("homme")), 409);
+        long id = json.readTree(perfume(token, post("/api/admin/generic/perfumes"), vip.formatted(labelId("unisexe")), 201)).get("id").asLong();
+        perfume(token, delete("/api/admin/generic/perfumes/" + id), "", 204);
+
+        // Une marque qui n'a que des parfums Generic ne compte aucun produit, mais ne se supprime pas.
+        mvc.perform(get("/api/admin/maisons").header("Authorization", "Bearer " + token))
+           .andExpect(jsonPath("$[?(@.name == 'Maison Import')].productCount").value(0));
+        for (JsonNode p : json.readTree(res)) {
+            if (!p.get("genericOnly").asBoolean()) { setGeneric(token, false, p.get("id").asLong()); continue; }
+            perfume(token, delete("/api/admin/maisons/" + p.get("maison").get("id").asLong()), "", 409);
+            perfume(token, delete("/api/admin/generic/perfumes/" + p.get("id").asLong()), "", 204);
+        }
+    }
+
+    private String perfume(String token, org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder req,
+                           String body, int expected) throws Exception {
+        return mvc.perform(req.header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().is(expected)).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private String savePack(String token, String body, int expected) throws Exception {
+        return mvc.perform(post("/api/admin/generic/packs").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();
+    }
+
+    private void setGeneric(String token, boolean available, Long... ids) throws Exception {
+        mvc.perform(put("/api/admin/generic/perfumes").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(java.util.Map.of("ids", ids, "available", available))))
+           .andExpect(status().isNoContent());
+    }
+
+    private String packLine(long packId, int quantity, Long... perfumes) {
+        return "{\"packId\":%d,\"quantity\":%d,\"perfumeIds\":%s}".formatted(packId, quantity, java.util.Arrays.toString(perfumes));
+    }
+
+    private String postOrder(String items, int expected) throws Exception {
+        String body = "{\"fullName\":\"Test Pack\",\"phone\":\"0612345678\",\"city\":\"Rabat\",\"address\":\"Rue 1\",\"items\":[" + items + "]}";
+        return mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().is(expected)).andReturn().getResponse().getContentAsString();
+    }
+
+    private JsonNode findOrder(String token, String ref) throws Exception {
+        for (JsonNode o : json.readTree(mvc.perform(get("/api/admin/orders").header("Authorization", "Bearer " + token))
+                .andReturn().getResponse().getContentAsString()))
+            if (ref.equals(o.get("reference").asText())) return o;
+        throw new AssertionError("commande introuvable : " + ref);
     }
 
     private String postProduct(String token, String body, int expected) throws Exception {

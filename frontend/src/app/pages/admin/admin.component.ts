@@ -2,23 +2,27 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { TranslatePipe } from '../../core/i18n.service';
+import './admin-texts';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
   template: `
-    <div class="container admin" dir="ltr" lang="fr">
+    <div class="container admin">
       <header>
-        <h1>Administration</h1>
-        <button class="ghost" (click)="logout()">Se déconnecter</button>
+        <h1>{{ 'admin.title' | t }}</h1>
+        <button class="ghost" (click)="logout()">{{ 'admin.logout' | t }}</button>
       </header>
       <nav>
-        <a routerLink="commandes" routerLinkActive="on">Commandes</a>
-        <a routerLink="produits" routerLinkActive="on">Produits</a>
-        <a routerLink="maisons" routerLinkActive="on">Maisons</a>
-        <a routerLink="labels" routerLinkActive="on">Labels</a>
-        <a routerLink="promos" routerLinkActive="on">Promos</a>
+        <a routerLink="commandes" routerLinkActive="on">{{ 'admin.orders' | t }}</a>
+        <a routerLink="produits" routerLinkActive="on">{{ 'admin.products' | t }}</a>
+        <a routerLink="maisons" routerLinkActive="on">{{ 'admin.maisons' | t }}</a>
+        <a routerLink="labels" routerLinkActive="on">{{ 'admin.labels' | t }}</a>
+        <a routerLink="generic-packs" routerLinkActive="on">{{ 'admin.genericPacks' | t }}</a>
+        <a routerLink="generic-parfums" routerLinkActive="on">{{ 'admin.genericPerfumes' | t }}</a>
+        <a routerLink="promos" routerLinkActive="on">{{ 'admin.promos' | t }}</a>
       </nav>
       <router-outlet />
     </div>

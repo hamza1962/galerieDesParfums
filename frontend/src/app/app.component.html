@@ -2,38 +2,94 @@
   <div class="banner">{{ 'banner' | t: { delay: s.deliveryDelay, threshold: s.freeSampleThreshold } }}</div>
 }
 <header class="site-header">
-  <div class="container bar">
-    <a routerLink="/" class="logo"><img src="logo.png" alt="رواق العطور – Galerie des Parfums" width="640" height="250" /></a>
-    <nav>
-      <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">{{ 'nav.home' | t }}</a>
-      <a routerLink="/boutique" routerLinkActive="on">{{ 'nav.shop' | t }}</a>
-      <a routerLink="/faq" routerLinkActive="on">{{ 'nav.faq' | t }}</a>
+  <div class="bar">
+    @if (!admin()) {
+    <button type="button" class="menu-btn" (click)="menuOpen.set(true)" [attr.aria-expanded]="menuOpen()">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+      <span>{{ 'nav.menu' | t }}</span>
+    </button>
+    <nav class="main-nav" [attr.aria-label]="'nav.menu' | t">
+      @for (l of navLabels(); track l.id) {
+        <a routerLink="/boutique" [queryParams]="{ labels: l.slug }" routerLinkActive="on" [routerLinkActiveOptions]="exact">{{ i18n.pick(l, 'name') }}</a>
+      }
+      <a routerLink="/boutique" routerLinkActive="on" [routerLinkActiveOptions]="exact">{{ 'nav.shop' | t }}</a>
+      <a routerLink="/maisons" routerLinkActive="on">{{ 'maisons.title' | t }}</a>
+      <a routerLink="/generic" routerLinkActive="on">{{ 'generic.nav' | t }}</a>
+      <a routerLink="/faq" routerLinkActive="on">{{ 'nav.faqShort' | t }}</a>
     </nav>
+    }
+    <a routerLink="/" class="logo"><img src="logo.png" alt="رواق العطور – Galerie des Parfums" width="640" height="250" /></a>
     <div class="tools">
-      <button class="ghost small" (click)="i18n.toggle()" [attr.lang]="i18n.lang() === 'fr' ? 'ar' : 'fr'">{{ 'lang.switch' | t }}</button>
-      <a routerLink="/panier" class="cart-link" [attr.aria-label]="'nav.cart' | t">
-        🛍 <span>{{ 'nav.cart' | t }}</span>
-        @if (cart.count() > 0) { <b class="count">{{ cart.count() }}</b> }
+      <button type="button" class="lang" (click)="i18n.toggle()" [attr.lang]="i18n.lang() === 'fr' ? 'ar' : 'fr'">{{ 'lang.switch' | t }}</button>
+      <a routerLink="/boutique" [queryParams]="{ recherche: 1 }" class="search-link" [attr.aria-label]="'shop.search' | t">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5.5 5.5" /></svg>
+      </a>
+      <a routerLink="/panier" class="cart-link" [attr.aria-label]="('nav.cart' | t) + ' (' + cart.count() + ')'">
+        <span class="cart-ico">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l2.6 11h10.8L21 7H6" /><circle cx="9" cy="19.5" r="1.4" /><circle cx="17" cy="19.5" r="1.4" /></svg>
+          <b class="count">{{ cart.count() }}</b>
+        </span>
+        <span class="amount">{{ cart.subtotal() }} {{ 'currency' | t }}</span>
       </a>
     </div>
   </div>
 </header>
+
+@if (menuOpen() && !admin()) {
+  <div class="backdrop" (click)="menuOpen.set(false)"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" [attr.aria-label]="'nav.menu' | t" (click)="closeOnLink($event)">
+    <button type="button" class="close" (click)="menuOpen.set(false)">✕ {{ 'nav.close' | t }}</button>
+    <a routerLink="/">{{ 'nav.home' | t }}</a>
+    <a routerLink="/boutique">{{ 'nav.shop' | t }}</a>
+    @for (l of labels(); track l.id) {
+      <a class="sub" routerLink="/boutique" [queryParams]="{ labels: l.slug }">{{ i18n.pick(l, 'name') }}</a>
+    }
+    <a routerLink="/maisons">{{ 'maisons.title' | t }}</a>
+    <a routerLink="/generic">{{ 'generic.nav' | t }}</a>
+    <a routerLink="/faq">{{ 'nav.faq' | t }}</a>
+    <button type="button" class="drawer-lang" (click)="i18n.toggle()">{{ 'lang.switch' | t }}</button>
+  </aside>
+}
 
 <main>
   <router-outlet />
 </main>
 
 <footer class="site-footer">
-  <div class="container">
-    <img class="footer-logo" src="logo-white.png" alt="رواق العطور – Galerie des Parfums" width="640" height="250" loading="lazy" />
-    <p>{{ 'tagline' | t }}</p>
-    @if (whatsapp(); as w) { <p><a [href]="w" target="_blank" rel="noopener">{{ 'footer.contact' | t }}</a></p> }
-    <p class="small">© {{ year }} {{ 'brand' | t }}. {{ 'footer.rights' | t }}</p>
+  <div class="container cols">
+    <div>
+      <img class="footer-logo" src="logo.png" alt="رواق العطور – Galerie des Parfums" width="640" height="250" loading="lazy" />
+      <p>{{ 'home.subtitle' | t }}</p>
+    </div>
+    <div>
+      <h2>{{ 'nav.shop' | t }}</h2>
+      @for (l of labels().slice(0, 6); track l.id) {
+        <a routerLink="/boutique" [queryParams]="{ labels: l.slug }">{{ i18n.pick(l, 'name') }}</a>
+      }
+    </div>
+    <div>
+      <h2>{{ 'footer.links' | t }}</h2>
+      <a routerLink="/maisons">{{ 'maisons.title' | t }}</a>
+      <a routerLink="/generic">{{ 'generic.nav' | t }}</a>
+      <a routerLink="/faq">{{ 'nav.faq' | t }}</a>
+      <a routerLink="/panier">{{ 'nav.cart' | t }}</a>
+      @if (whatsapp(); as w) { <a [href]="w" target="_blank" rel="noopener">{{ 'footer.contact' | t }}</a> }
+    </div>
   </div>
+  <div class="copyright"><div class="container">© {{ year }} {{ 'brand' | t }}. {{ 'footer.rights' | t }}</div></div>
 </footer>
+
+@if (!admin()) {
+<nav class="bottom-bar" [attr.aria-label]="'nav.shop' | t">
+  <a routerLink="/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5.5 9.5V21h13V9.5M10 21v-6h4v6" /></svg>{{ 'nav.home' | t }}</a>
+  <a routerLink="/boutique"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>{{ 'nav.shop' | t }}</a>
+  <a routerLink="/boutique" [queryParams]="{ recherche: 1 }"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5.5 5.5" /></svg>{{ 'nav.search' | t }}</a>
+  <a routerLink="/panier"><span class="cart-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l2.6 11h10.8L21 7H6" /><circle cx="9" cy="19.5" r="1.4" /><circle cx="17" cy="19.5" r="1.4" /></svg><b class="count">{{ cart.count() }}</b></span>{{ 'nav.cart' | t }}</a>
+</nav>
+}
 
 @if (whatsapp(); as w) {
   <a class="wa-float" [href]="w" target="_blank" rel="noopener" aria-label="WhatsApp">
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6a9.7 9.7 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.7l.5-.6.3-.5v-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4Z"/></svg>
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6a9.7 9.7 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.7l.5-.6.3-.5v-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4Z"/></svg>
   </a>
 }

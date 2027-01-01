@@ -20,7 +20,7 @@ import { SeoService } from '../core/seo.service';
     </div>
   `,
   styles: [`
-    details { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: .8rem; }
+    details { background: #fff; border: 1px solid var(--line); border-radius: 0; padding: 1rem 1.2rem; margin-bottom: .8rem; }
     summary { cursor: pointer; font-weight: 600; }
     p { margin: .8rem 0 0; color: var(--muted); }
   `],

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -14,32 +14,40 @@ import { ProductCardComponent } from '../shared/product-card.component';
   standalone: true,
   imports: [FormsModule, RouterLink, TranslatePipe, ProductCardComponent],
   template: `
+    <nav class="strip" [attr.aria-label]="'home.labels' | t">
+      <a [routerLink]="[]" [queryParams]="{ labels: null }" queryParamsHandling="merge" [class.on]="!selected().length">{{ 'shop.all' | t }}</a>
+      @for (l of labels(); track l.id) {
+        <a [routerLink]="[]" [queryParams]="{ labels: toggled(l) }" queryParamsHandling="merge"
+           [class.on]="selected().includes(l.slug)" [attr.aria-current]="selected().includes(l.slug) || null">{{ i18n.pick(l, 'name') }}</a>
+      }
+    </nav>
     <div class="container">
-      <h1>{{ currentTitle() || ('shop.title' | t) }}</h1>
+      <div class="crumbs"><a routerLink="/">{{ 'nav.home' | t }}</a> /
+        @if (maisonSlug()) { <a routerLink="/maisons">{{ 'maisons.title' | t }}</a> / <span>{{ currentMaison()?.name }}</span> }
+        @else { <span>{{ 'nav.shop' | t }}</span> }
+      </div>
+      <h1 class="title">{{ currentTitle() || ((maisonSlug() ? 'maisons.title' : 'shop.title') | t) }}</h1>
+      @if (maisonSlug() && currentMaison()?.country; as c) { <p class="country">{{ i18n.country(c) }}</p> }
       <div class="filters">
-        <div class="chips">
-          <a [routerLink]="[]" [queryParams]="{ labels: null }" queryParamsHandling="merge" [class.on]="!selected().length">{{ 'shop.all' | t }}</a>
-          @for (l of labels(); track l.id) {
-            <a [routerLink]="[]" [queryParams]="{ labels: toggled(l) }" queryParamsHandling="merge"
-               [class.on]="selected().includes(l.slug)" [attr.aria-current]="selected().includes(l.slug) || null">{{ i18n.pick(l, 'name') }}</a>
-          }
-        </div>
-        <div class="right">
+        <span class="muted">@if (products(); as list) { {{ 'shop.count' | t: { n: list.length } }} }</span>
+        <input #search type="search" [ngModel]="q()" (ngModelChange)="q.set($event)" [placeholder]="'shop.search' | t"
+               [attr.aria-label]="'shop.search' | t" />
         <select [value]="maison() ?? ''" (change)="setMaison($any($event.target).value)" [attr.aria-label]="'shop.maison' | t">
           <option value="">{{ 'shop.allMaisons' | t }}</option>
           @for (m of maisons(); track m.id) {
-            <option [value]="m.slug">{{ m.name }} ({{ m.productCount }})</option>
+            <option [value]="m.slug" [selected]="m.slug === maison()">{{ m.name }} ({{ m.productCount }})</option>
           }
         </select>
-        <input type="search" [ngModel]="q()" (ngModelChange)="q.set($event)" [placeholder]="'shop.search' | t"
-               [attr.aria-label]="'shop.search' | t" />
-        </div>
+        <select [value]="sort()" (change)="sort.set($any($event.target).value)" [attr.aria-label]="'shop.sort' | t">
+          <option value="">{{ 'shop.sortDefault' | t }}</option>
+          <option value="asc">{{ 'shop.sortAsc' | t }}</option>
+          <option value="desc">{{ 'shop.sortDesc' | t }}</option>
+        </select>
       </div>
       @if (products(); as list) {
-        <p class="muted">{{ 'shop.count' | t: { n: list.length } }}</p>
         <div class="grid">
-          @for (p of list; track p.id) { <app-product-card [product]="p" /> }
-          @empty { <p>{{ 'shop.empty' | t }}</p> }
+          @for (p of sorted(); track p.id) { <app-product-card [product]="p" /> }
+          @empty { <p>{{ (unknownMaison() ? 'maisons.notFound' : 'shop.empty') | t }}</p> }
         </div>
       } @else {
         <p>{{ 'loading' | t }}</p>
@@ -47,12 +55,17 @@ import { ProductCardComponent } from '../shared/product-card.component';
     </div>
   `,
   styles: [`
-    .filters { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
-    .chips a { padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; color: inherit; font-size: .9rem; background: #fff; }
-    .chips a.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .right { display: flex; gap: .6rem; flex-wrap: wrap; }
-    input[type=search] { min-width: 240px; }
+    .strip { background: var(--plum); display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.6rem; padding: 1rem; margin-bottom: 1.6rem; }
+    .strip a { color: #fff; text-decoration: none; text-transform: uppercase; font-size: .88rem; font-weight: 600; padding: .4rem 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .strip a:hover, .strip a.on { color: var(--lilac); border-color: var(--lilac); }
+    .country { color: var(--muted); margin: -.4rem 0 1.4rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1.8rem; }
+    .filters span { margin-inline-end: auto; }
+    .filters input { min-width: 260px; }
+    @media (max-width: 700px) {
+      .strip { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; }
+      .filters > * { flex: 1 1 40%; min-width: 0; } .filters span, .filters input { flex-basis: 100%; }
+    }
   `],
 })
 export class ShopComponent {
@@ -66,34 +79,58 @@ export class ShopComponent {
   private labelParam = toSignal(this.route.queryParamMap.pipe(map(m => m.get('labels') ?? '')), { initialValue: '' });
   /** Labels cochés ; le produit doit les porter tous. */
   readonly selected = computed(() => this.labelParam().split(',').filter(Boolean));
-  readonly maison = toSignal(this.route.queryParamMap.pipe(map(m => m.get('maison'))), { initialValue: null });
+  /** Page d'une maison (/maisons/dior) ; dans la boutique, la maison est un filtre (?maison=dior). */
+  readonly maisonSlug = toSignal(this.route.paramMap.pipe(map(m => m.get('maison'))), { initialValue: null });
+  private maisonParam = toSignal(this.route.queryParamMap.pipe(map(m => m.get('maison'))), { initialValue: null });
+  readonly maison = computed(() => this.maisonSlug() ?? this.maisonParam());
+  readonly currentMaison = computed(() => this.maisons().find(x => x.slug === this.maison()));
+  readonly unknownMaison = computed(() => !!this.maisonSlug() && !!this.maisons().length && !this.currentMaison());
   readonly q = signal('');
   readonly products = toSignal(
     combineLatest([toObservable(this.selected), toObservable(this.maison), toObservable(this.q).pipe(debounceTime(250))]).pipe(
       switchMap(([labels, maison, q]) => this.api.products({ labels, maison: maison ?? undefined, q })),
     ),
   );
+  readonly sort = signal<'' | 'asc' | 'desc'>('');
+  readonly sorted = computed(() => {
+    const list = this.products() ?? [], s = this.sort();
+    return s ? [...list].sort((a, b) => (s === 'asc' ? 1 : -1) * (a.price - b.price)) : list;
+  });
+  /** L'icône de recherche de l'en-tête ouvre la boutique avec ?recherche=1 : le champ prend le focus. */
+  private searchBox = viewChild<ElementRef<HTMLInputElement>>('search');
+  private wantsSearch = toSignal(this.route.queryParamMap.pipe(map(m => m.has('recherche'))), { initialValue: false });
   readonly currentTitle = computed(() => {
     const chosen = this.labels().filter(l => this.selected().includes(l.slug));
-    const m = this.maisons().find(x => x.slug === this.maison());
-    return [this.i18n.labelNames(chosen), m?.name ?? ''].filter(Boolean).join(' · ');
+    const names = [this.i18n.labelNames(chosen), this.currentMaison()?.name ?? ''];
+    // Sur la page d'une maison, son nom passe en premier.
+    return (this.maisonSlug() ? names.reverse() : names).filter(Boolean).join(' · ');
   });
   private router = inject(Router);
 
-  /** Paramètre d'URL après un clic sur un label : l'ajoute, ou le retire s'il est déjà choisi. */
+  /** Paramètre d'URL après un clic sur un label : le choisit à la place de l'ancien, ou le retire s'il est déjà choisi. */
   toggled(l: Label): string | null {
     const s = this.selected();
     if (s.includes(l.slug)) return s.filter(x => x !== l.slug).join(',') || null;
-    // Un parfum n'a qu'un sexe : choisir Femme remplace Homme.
-    const kept = l.sexe ? s.filter(x => !this.labels().find(o => o.slug === x)?.sexe) : s;
+    // Un seul choix par groupe : Femme remplace Homme, un label manuel remplace l'autre. « Décante » se combine avec les deux.
+    const group = (x?: Label) => (x?.sexe ? 'sexe' : x?.decante ? 'decante' : 'manuel');
+    const kept = s.filter(x => group(this.labels().find(o => o.slug === x)) !== group(l));
     return [...kept, l.slug].join(',');
   }
 
   setMaison(slug: string) {
+    if (this.maisonSlug()) {
+      this.router.navigate(slug ? ['/maisons', slug] : ['/boutique'], { queryParamsHandling: 'merge' });
+      return;
+    }
     this.router.navigate([], { queryParams: { maison: slug || null }, queryParamsHandling: 'merge' });
   }
 
   constructor() {
-    effect(() => this.seo.set(this.currentTitle() || this.i18n.t('shop.title'), this.i18n.t('home.subtitle')));
+    effect(() => { if (this.wantsSearch()) this.searchBox()?.nativeElement.focus(); });
+    effect(() => {
+      const name = this.maisonSlug() && this.currentMaison()?.name;
+      if (name) this.seo.set(this.i18n.t('maisons.seoTitle', { name }), this.i18n.t('maisons.seo', { name }));
+      else this.seo.set(this.currentTitle() || this.i18n.t('shop.title'), this.i18n.t('home.subtitle'));
+    });
   }
 }

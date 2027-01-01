@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
 import {
-  Label, Maison, Order, OrderRequest, OrderResult, OrderStatus, Product, Promo, PromoCheck, ShopInfo,
+  GenericPack, Label, Maison, Order, OrderRequest, OrderResult, OrderStatus, Product, Promo, PromoCheck, ShopInfo,
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -26,6 +26,10 @@ export class ApiService {
   }
 
   product(slug: string) { return this.http.get<Product>(`/api/products/${encodeURIComponent(slug)}`); }
+
+  /** Packs Generic proposés, et parfums que le client peut y mettre. */
+  genericPacks() { return this.http.get<GenericPack[]>('/api/generic/packs'); }
+  genericPerfumes() { return this.http.get<Product[]>('/api/generic/perfumes'); }
 
   shopInfo() {
     return (this.shopInfo$ ??= this.http.get<ShopInfo>('/api/shop-info').pipe(shareReplay(1)));
@@ -59,7 +63,10 @@ export class ApiService {
     return l.id ? this.http.put<Label>(`/api/admin/labels/${l.id}`, l)
                 : this.http.post<Label>('/api/admin/labels', l);
   }
-  deleteLabel(id: number) { return this.http.delete<void>(`/api/admin/labels/${id}`); }
+  /** detach : retire d'abord le label des produits qui le portent (sinon l'API refuse). */
+  deleteLabel(id: number, detach = false) {
+    return this.http.delete<void>(`/api/admin/labels/${id}`, { params: { detach } });
+  }
 
   /** Toutes les maisons, la plus utilisée d'abord. */
   adminMaisons() { return this.http.get<Maison[]>('/api/admin/maisons'); }
@@ -80,6 +87,24 @@ export class ApiService {
                 : this.http.post<Promo>('/api/admin/promos', p);
   }
   deletePromo(id: number) { return this.http.delete<void>(`/api/admin/promos/${id}`); }
+
+  adminGenericPacks() { return this.http.get<GenericPack[]>('/api/admin/generic/packs'); }
+  saveGenericPack(p: GenericPack) {
+    return p.id ? this.http.put<GenericPack>(`/api/admin/generic/packs/${p.id}`, p)
+                : this.http.post<GenericPack>('/api/admin/generic/packs', p);
+  }
+  deleteGenericPack(id: number) { return this.http.delete<void>(`/api/admin/generic/packs/${id}`); }
+  /** Tout le catalogue, et les parfums créés seulement pour les packs. */
+  adminGenericPerfumes() { return this.http.get<Product[]>('/api/admin/generic/perfumes'); }
+  saveGenericPerfume(p: { maison: string; name: string; sexeId: number }, id?: number) {
+    return id ? this.http.put<Product>(`/api/admin/generic/perfumes/${id}`, p)
+              : this.http.post<Product>('/api/admin/generic/perfumes', p);
+  }
+  deleteGenericPerfume(id: number) { return this.http.delete<void>(`/api/admin/generic/perfumes/${id}`); }
+  /** Ajoute des parfums à la sélection Generic, ou les en retire. */
+  setGenericPerfumes(ids: number[], available: boolean) {
+    return this.http.put<void>('/api/admin/generic/perfumes', { ids, available });
+  }
 
   uploadImage(file: File) {
     const fd = new FormData();

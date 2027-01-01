@@ -11,4 +11,10 @@ public record ShopProperties(
         BigDecimal otherDeliveryFee,
         BigDecimal freeSampleThreshold,
         String whatsappNumber,
-        String deliveryDelay) {}
+        String deliveryDelay) {
+
+    /** Les liens wa.me n'acceptent que des chiffres : on retire « + », espaces et tirets. */
+    public ShopProperties {
+        if (whatsappNumber != null) whatsappNumber = whatsappNumber.replaceAll("\\D", "");
+    }
+}

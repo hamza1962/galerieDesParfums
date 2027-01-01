@@ -4,8 +4,11 @@ import ma.ambremusc.model.Label;
 import ma.ambremusc.model.Product;
 import ma.ambremusc.repo.LabelRepository;
 import ma.ambremusc.repo.ProductRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.List;
 
 @Service
 public class LabelService {
@@ -58,6 +61,26 @@ public class LabelService {
     @Transactional
     public void createDecanteLabel() {
         findOrCreate("decante", "Décante", "ديكانت").setDecante(true);
+    }
+
+    /**
+     * Supprime un label. S'il est attaché à des produits, il faut le demander explicitement (detach) :
+     * il est alors retiré de ces produits, qui sont conservés.
+     */
+    @Transactional
+    public void delete(Long id, boolean detach) {
+        Label label = labels.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (label.isSexe() || label.isDecante()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Les labels de sexe et le label Décante ne peuvent pas être supprimés");
+        }
+        List<Product> attached = products.findByLabelsId(id);
+        if (!attached.isEmpty() && !detach) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ce label est attaché à " + attached.size() + " produit(s)");
+        }
+        attached.forEach(p -> p.getLabels().removeIf(l -> l.getId().equals(id)));
+        labels.delete(label);
     }
 
     private Label findOrCreate(String slug, String nameFr, String nameAr) {

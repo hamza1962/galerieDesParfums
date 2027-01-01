@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, startWith, switchMap, of, map, catchError } from 'rxjs';
 import { ApiService, errorMessage } from '../core/api.service';
-import { CartService, lineKey, unitPrice } from '../core/cart.service';
+import { CartService, grouped, lineKey, unitPrice } from '../core/cart.service';
 import { I18nService, TranslatePipe } from '../core/i18n.service';
 import { PromoCheck } from '../core/models';
 import { SeoService } from '../core/seo.service';
@@ -53,7 +53,13 @@ export const MA_PHONE = /^(\+212|0)\s*[5-7](\s*\d){8}$/;
 
           <aside class="summary">
             @for (l of cart.lines(); track key(l)) {
-              <div class="row"><span>{{ l.quantity }} × {{ i18n.pick(l.product, 'name') }}@if (l.decantMl) { ({{ 'product.decant' | t }} {{ l.decantMl }} ml) }</span><span>{{ price(l) * l.quantity }} {{ 'currency' | t }}</span></div>
+              <div class="row"><span>{{ l.quantity }} ×
+                @if (l.pack) {
+                  {{ 'generic.nav' | t }} – {{ i18n.packName(l.pack.perfumeCount, l.pack.volumeMl) }}
+                  @for (g of grouped(l.perfumes); track g.product.id) { <small>{{ g.quantity }} × {{ i18n.pick(g.product, 'name') }} · {{ i18n.sexe(g.product.labels) }}</small> }
+                } @else {
+                  {{ i18n.pick(l.product, 'name') }}@if (l.decantMl) { ({{ 'product.decant' | t }} {{ l.decantMl }} ml) }
+                }</span><span>{{ price(l) * l.quantity }} {{ 'currency' | t }}</span></div>
             }
             <hr />
             <div class="row"><span>{{ 'cart.subtotal' | t }}</span><span>{{ cart.subtotal() }} {{ 'currency' | t }}</span></div>
@@ -77,26 +83,28 @@ export const MA_PHONE = /^(\+212|0)\s*[5-7](\s*\d){8}$/;
     </div>
   `,
   styles: [`
-    .cod { background: var(--soft); border: 1px solid var(--line); padding: .8rem 1rem; border-radius: 10px; }
+    .cod { background: var(--soft); border: 1px solid var(--line); padding: .8rem 1rem; border-radius: 0; }
     .layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: start; }
     @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
     form { display: flex; flex-direction: column; gap: 1rem; }
     label { display: flex; flex-direction: column; gap: .3rem; font-size: .9rem; font-weight: 500; }
-    .summary { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+    .summary { background: #fff; border: 1px solid var(--line); border-radius: 0; padding: 1.25rem; }
     .row { display: flex; justify-content: space-between; gap: 1rem; margin: .45rem 0; font-size: .95rem; }
+    .row small { display: block; color: var(--muted); }
     .row.ok { color: #2f7a3f; }
     .total { font-size: 1.1rem; }
     hr { border: 0; border-top: 1px solid var(--line); }
     .promo { display: flex; gap: .5rem; margin: .8rem 0 .3rem; }
     .promo input { flex: 1; text-transform: uppercase; }
     .err { color: #b3261e; }
-    .box { background: #fdecea; padding: .7rem; border-radius: 8px; }
+    .box { background: #fdecea; padding: .7rem; border-radius: 0; }
   `],
 })
 export class CheckoutComponent {
   readonly cart = inject(CartService);
   readonly key = lineKey;
   readonly price = unitPrice;
+  readonly grouped = grouped;
   readonly i18n = inject(I18nService);
   private api = inject(ApiService);
   private router = inject(Router);
@@ -161,7 +169,9 @@ export class CheckoutComponent {
     this.api.placeOrder({
       ...v,
       promoCode: this.promo()?.code,
-      items: this.cart.lines().map(l => ({ productId: l.product.id!, quantity: l.quantity, decantMl: l.decantMl })),
+      items: this.cart.lines().map(l => l.pack
+        ? { packId: l.pack.id!, perfumeIds: l.perfumes.map(p => p.id!), quantity: l.quantity }
+        : { productId: l.product.id!, quantity: l.quantity, decantMl: l.decantMl }),
     }).subscribe({
       next: res => {
         this.cart.clear();

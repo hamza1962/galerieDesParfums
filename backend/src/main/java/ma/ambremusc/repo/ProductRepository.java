@@ -11,7 +11,12 @@ import java.util.Optional;
 public interface ProductRepository extends JpaRepository<Product, Long> {
     Optional<Product> findBySlugAndActiveTrue(String slug);
     boolean existsBySlug(String slug);
-    long countByLabelsId(Long labelId);
+    List<Product> findByLabelsId(Long labelId);
+    /** Parfums proposés dans les packs Generic, même s'ils sont masqués dans la boutique. */
+    List<Product> findByGenericTrueOrderByNameFrAsc();
+    /** Produits du catalogue, sans les parfums créés seulement pour les packs Generic. */
+    List<Product> findByGenericOnlyFalse();
+    List<Product> findByNameFrIgnoreCaseAndMaisonNameIgnoreCase(String nameFr, String maison);
     long countByMaisonId(Long maisonId);
     List<Product> findByMaisonIsNullAndLegacyBrandIsNotNull();
 

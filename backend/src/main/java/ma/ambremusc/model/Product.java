@@ -58,6 +58,10 @@ public class Product {
     private String accentColor;
     private boolean featured;
     private boolean active = true;
+    /** Proposé dans les packs Generic. Se gère dans l'onglet « Parfums Generic » de l'admin. */
+    @org.hibernate.annotations.ColumnDefault("false") @Column(nullable = false) private boolean generic;
+    /** Parfum créé directement dans « Parfums Generic » (marque, nom, sexe) : absent des produits et jamais vendu seul. */
+    @org.hibernate.annotations.ColumnDefault("false") @Column(nullable = false) private boolean genericOnly;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -105,4 +109,8 @@ public class Product {
     public void setFeatured(boolean featured) { this.featured = featured; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+    public boolean isGeneric() { return generic; }
+    public void setGeneric(boolean generic) { this.generic = generic; }
+    public boolean isGenericOnly() { return genericOnly; }
+    public void setGenericOnly(boolean genericOnly) { this.genericOnly = genericOnly; }
 }

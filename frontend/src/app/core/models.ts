@@ -44,6 +44,19 @@ export interface Product {
   accentColor?: string | null;
   featured: boolean;
   active: boolean;
+  /** Proposé dans les packs Generic. */
+  generic?: boolean;
+  /** Créé seulement pour les packs : absent des produits et de la boutique. */
+  genericOnly?: boolean;
+}
+
+/** Pack Generic : le client y met « perfumeCount » parfums, tous de la même contenance. */
+export interface GenericPack {
+  id?: number;
+  perfumeCount: number;
+  volumeMl: number;
+  price: number;
+  active: boolean;
 }
 
 export type PromoType = 'PERCENT' | 'FIXED';
@@ -88,7 +101,8 @@ export interface OrderRequest {
   address: string;
   note?: string;
   promoCode?: string;
-  items: { productId: number; quantity: number; decantMl?: number }[];
+  /** Un produit du catalogue, ou un pack Generic avec ses parfums (un même parfum peut être répété). */
+  items: ({ productId: number; quantity: number; decantMl?: number } | { packId: number; perfumeIds: number[]; quantity: number })[];
 }
 
 export interface OrderResult {
@@ -101,6 +115,17 @@ export interface OrderResult {
 }
 
 export type OrderStatus = 'NOUVELLE' | 'CONFIRMEE' | 'EXPEDIEE' | 'LIVREE' | 'ANNULEE';
+
+export interface OrderItem {
+  productId?: number | null;
+  productName: string;
+  unitPrice: number;
+  quantity: number;
+  decantMl?: number | null;
+  packId?: number | null;
+  packVolumeMl?: number | null;
+  packPerfumes?: { productId: number; name: string; maison?: string | null; sexe?: string | null; quantity: number }[];
+}
 
 export interface Order {
   id: number;
@@ -118,5 +143,5 @@ export interface Order {
   freeSample: boolean;
   status: OrderStatus;
   createdAt: string;
-  items: { productId: number; productName: string; unitPrice: number; quantity: number; decantMl?: number | null }[];
+  items: OrderItem[];
 }

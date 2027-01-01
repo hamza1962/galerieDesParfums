@@ -1,0 +1,1 @@
+# Vide pour les tests : GenericCatalogService y est testé avec sa propre liste.

@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { CartService, lineKey, unitPrice } from '../core/cart.service';
+import { CartService, grouped, lineKey, unitPrice } from '../core/cart.service';
 import { ApiService } from '../core/api.service';
 import { I18nService, TranslatePipe } from '../core/i18n.service';
 import { SeoService } from '../core/seo.service';
@@ -21,10 +21,17 @@ import { ProductImageComponent } from '../shared/product-image.component';
         <ul class="lines">
           @for (l of cart.lines(); track key(l)) {
             <li>
-              <app-product-image [product]="l.product" class="thumb" />
+              <app-product-image [product]="l.pack ? l.perfumes[0] : l.product" class="thumb" />
               <div class="info">
-                <a [routerLink]="['/parfum', l.product.slug]">{{ i18n.pick(l.product, 'name') }}</a>
-                @if (l.decantMl) { <div class="muted">{{ 'product.decant' | t }} {{ l.decantMl }} ml</div> }
+                @if (l.pack) {
+                  <a [routerLink]="['/generic', l.pack.id]">{{ 'generic.nav' | t }} – {{ i18n.packName(l.pack.perfumeCount, l.pack.volumeMl) }}</a>
+                  <ul class="perfumes muted">
+                    @for (g of grouped(l.perfumes); track g.product.id) { <li>{{ g.quantity }} × {{ i18n.pick(g.product, 'name') }}@if (g.product.maison) { – {{ g.product.maison.name }} } · {{ i18n.sexe(g.product.labels) }}</li> }
+                  </ul>
+                } @else {
+                  <a [routerLink]="['/parfum', l.product.slug]">{{ i18n.pick(l.product, 'name') }}</a>
+                  @if (l.decantMl) { <div class="muted">{{ 'product.decant' | t }} {{ l.decantMl }} ml</div> }
+                }
                 <div class="muted">{{ price(l) }} {{ 'currency' | t }}</div>
               </div>
               <div class="qty">
@@ -56,9 +63,11 @@ import { ProductImageComponent } from '../shared/product-image.component';
     @media (max-width: 600px) { .lines li { grid-template-columns: 60px 1fr auto; } }
     .thumb { width: 70px; }
     .info a { color: inherit; font-weight: 600; text-decoration: none; }
+    .lines .perfumes { list-style: none; padding: 0; margin: .2rem 0; font-size: .9rem; }
+    .lines .perfumes li { display: list-item; padding: 0; border: 0; }
     .qty { display: flex; align-items: center; gap: .5rem; }
     .qty button { width: 32px; height: 32px; padding: 0; }
-    .summary { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; }
+    .summary { background: #fff; border: 1px solid var(--line); border-radius: 0; padding: 1.5rem; }
     .row { display: flex; justify-content: space-between; margin-bottom: 1rem; }
     .hint { font-size: .9rem; color: var(--muted); }
     .hint.ok { color: #2f7a3f; }
@@ -68,6 +77,7 @@ export class CartComponent {
   readonly cart = inject(CartService);
   readonly key = lineKey;
   readonly price = unitPrice;
+  readonly grouped = grouped;
   readonly i18n = inject(I18nService);
   private seo = inject(SeoService);
   readonly info = toSignal(inject(ApiService).shopInfo());

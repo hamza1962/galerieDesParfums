@@ -2,6 +2,7 @@ package ma.ambremusc.web.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import ma.ambremusc.model.GenericPack;
 import java.util.List;
 
 public record OrderRequest(
@@ -13,6 +14,14 @@ public record OrderRequest(
         @Size(max = 40) String promoCode,
         @NotEmpty @Size(max = 30) @Valid List<Line> items) {
 
-    /** decantMl : capacité de la décante, ou null pour un flacon entier. */
-    public record Line(@NotNull Long productId, @Min(1) @Max(20) int quantity, Integer decantMl) {}
+    /**
+     * Un produit (productId, avec decantMl pour une décante) ou un pack Generic
+     * (packId, avec un perfumeIds par parfum choisi ; un même parfum peut être répété).
+     */
+    public record Line(Long productId, @Min(1) @Max(20) int quantity, Integer decantMl,
+                       Long packId, @Size(max = GenericPack.MAX_PERFUMES) List<@NotNull Long> perfumeIds) {
+
+        @AssertTrue(message = "Indiquez un produit ou un pack")
+        public boolean isProductOrPack() { return (productId == null) != (packId == null); }
+    }
 }
